@@ -11,6 +11,7 @@ import 'package:siaga_gunung/features/education/providers/education_providers.da
 import 'package:siaga_gunung/features/education/screens/education_screen.dart';
 import 'package:siaga_gunung/features/education/screens/lesson_screen.dart';
 import 'package:siaga_gunung/features/education/widgets/lesson_step_card.dart';
+import 'package:siaga_gunung/features/education/widgets/topic_glyph.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -76,6 +77,28 @@ void main() {
     expect(find.text('Belum selesai'), findsOneWidget);
     expect(find.text('SELESAI'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ikon kartu sejajar dengan judul pada mobile dan web',
+      (tester) async {
+    for (final surface in [
+      (size: const Size(1080, 2340), pixelRatio: 3.0),
+      (size: const Size(1568, 562), pixelRatio: 1.0),
+    ]) {
+      tester.view.physicalSize = surface.size;
+      tester.view.devicePixelRatio = surface.pixelRatio;
+      await tester.pumpWidget(_wrap(const EducationScreen()));
+      await tester.pumpAndSettle();
+
+      final icon = tester.getRect(find.byType(TopicGlyphIcon).first);
+      final title =
+          tester.getRect(find.text(EducationData.topics.first.title).last);
+      expect(title.center.dy, closeTo(icon.center.dy, 0.1));
+      expect(icon.center.dy, closeTo(title.center.dy, 0.1));
+      expect(tester.takeException(), isNull);
+    }
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('filter "Belum selesai" mengosongkan daftar saat semua selesai',
