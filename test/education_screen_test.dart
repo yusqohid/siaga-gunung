@@ -136,6 +136,25 @@ void main() {
     expect(find.text('2 / ${topic.steps.length}'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('lesson and quiz actions stay bounded on desktop', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final topic = EducationData.byId('ed-01')!;
+    await tester.pumpWidget(_wrap(const LessonScreen(topicId: 'ed-01')));
+    await tester.pumpAndSettle();
+
+    var action = tester.getSize(find.widgetWithText(FilledButton, 'LANJUT'));
+    expect(action.width, lessThanOrEqualTo(600));
+
+    await _openQuiz(tester, topic);
+    action = tester.getSize(find.widgetWithText(FilledButton, 'LANJUT'));
+    expect(action.width, lessThanOrEqualTo(600));
+    expect(tester.takeException(), isNull);
+  });
+
 
   testWidgets('setiap langkah semua topik ter-render tanpa overflow',
       (tester) async {

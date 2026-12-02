@@ -119,95 +119,107 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final onResultPage = _quizStarted && _index == resultIndex;
     final answered = onQuizPage && _answers[_index - stepCount] != null;
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: PopScope(
-          canPop: _index == 0,
-          onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            _goTo(_index - 1);
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 20, 0),
-                child: Row(
-                  children: [
-                    RoundIconButton(
-                      icon: Icons.arrow_back_rounded,
-                      size: 42,
-                      tooltip: 'Kembali',
-                      onPressed: () {
-                        if (_index == 0) {
-                          _exit();
-                        } else {
-                          _goTo(_index - 1);
-                        }
-                      },
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Caption(
-                            '${_index + 1} / $pageCount',
-                            color: context.palette.amb,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            topic.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: context.palette.ink,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 900;
+        final contentWidth = isDesktop ? 1000.0 : double.infinity;
+        return Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: PopScope(
+              canPop: _index == 0,
+              onPopInvokedWithResult: (didPop, _) {
+                if (didPop) return;
+                _goTo(_index - 1);
+              },
+              child: Column(
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isDesktop ? 1200 : double.infinity),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(isDesktop ? 32 : 14, 8, isDesktop ? 32 : 20, 0),
+                        child: Row(
+                          children: [
+                            RoundIconButton(
+                              icon: Icons.arrow_back_rounded,
+                              size: 42,
+                              tooltip: 'Kembali',
+                              onPressed: () {
+                                if (_index == 0) {
+                                  _exit();
+                                } else {
+                                  _goTo(_index - 1);
+                                }
+                              },
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Caption('${_index + 1} / $pageCount', color: context.palette.amb),
+                                  const SizedBox(height: 2),
+                                  Text(topic.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: context.palette.ink)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: contentWidth),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(isDesktop ? 32 : 20, 12, isDesktop ? 32 : 20, 0),
+                        child: StepProgressBar(count: pageCount, currentIndex: _index),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: contentWidth),
+                        child: PageView.builder(
+                          controller: _controller,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: pageCount,
+                          onPageChanged: (value) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _index = value);
+                          },
+                          itemBuilder: (context, index) => _page(topic, index),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isDesktop ? 600 : double.infinity),
+                      child: _LessonFooter(
+                        primaryLabel: _primaryLabel(
+                          onLastStep: onLastStep,
+                          onResultPage: onResultPage,
+                          isLastQuestion: onQuizPage && _index == resultIndex - 1,
+                        ),
+                        primaryEnabled: !onQuizPage || answered,
+                        secondaryLabel: onLastStep ? 'COBA KUIS' : null,
+                        onSecondary: onLastStep ? () => _startQuiz(topic) : null,
+                        onPrimary: () => _onPrimary(topic, stepCount, resultIndex),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: StepProgressBar(
-                  count: pageCount,
-                  currentIndex: _index,
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _controller,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: pageCount,
-                  onPageChanged: (value) {
-                    HapticFeedback.selectionClick();
-                    setState(() => _index = value);
-                  },
-                  itemBuilder: (context, index) => _page(topic, index),
-                ),
-              ),
-              _LessonFooter(
-                primaryLabel: _primaryLabel(
-                  onLastStep: onLastStep,
-                  onResultPage: onResultPage,
-                  isLastQuestion: onQuizPage && _index == resultIndex - 1,
-                ),
-                primaryEnabled: !onQuizPage || answered,
-                secondaryLabel: onLastStep ? 'COBA KUIS' : null,
-                onSecondary: onLastStep ? () => _startQuiz(topic) : null,
-                onPrimary: () => _onPrimary(topic, stepCount, resultIndex),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+
 
   String _primaryLabel({
     required bool onLastStep,
