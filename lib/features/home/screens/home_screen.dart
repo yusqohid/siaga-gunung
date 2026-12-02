@@ -148,7 +148,7 @@ class HomeScreen extends ConsumerWidget {
           const PopupMenuItem(
             value: _HomeAction.about,
             child: Row(
-              children: const [
+              children: [
                 Icon(Icons.info_outline_rounded),
                 SizedBox(width: 12),
                 Expanded(child: Text('Tentang Aplikasi')),
