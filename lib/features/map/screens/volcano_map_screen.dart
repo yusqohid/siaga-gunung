@@ -125,59 +125,70 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
     final listAsync = ref.watch(volcanoListProvider);
     final p = context.palette;
 
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: ScreenHeader(eyebrow: 'Sebaran', title: 'Peta Gunung Api'),
+            Padding(
+              padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 16, isDesktop ? 0 : 20, 0),
+              child: const ScreenHeader(eyebrow: 'Sebaran', title: 'Peta Gunung Api'),
             ),
             const SizedBox(height: 14),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
+            if (isDesktop)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  PillChip(
-                    label: 'Semua',
-                    selected: _selectedLevel == null,
-                    onTap: () => setState(() => _selectedLevel = null),
-                  ),
-                  for (final level in ActivityLevel.values) ...[
-                    const SizedBox(width: 8),
-                    PillChip(
-                      label: '${level.code} ${level.label}',
-                      selected: _selectedLevel == level,
-                      onTap: () => setState(() => _selectedLevel = level),
-                    ),
-                  ],
+                  PillChip(label: 'Semua', selected: _selectedLevel == null, onTap: () => setState(() => _selectedLevel = null)),
+                  for (final level in ActivityLevel.values)
+                    PillChip(label: '${level.code} ${level.label}', selected: _selectedLevel == level, onTap: () => setState(() => _selectedLevel = level)),
                 ],
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    PillChip(label: 'Semua', selected: _selectedLevel == null, onTap: () => setState(() => _selectedLevel = null)),
+                    for (final level in ActivityLevel.values) ...[
+                      const SizedBox(width: 8),
+                      PillChip(label: '${level.code} ${level.label}', selected: _selectedLevel == level, onTap: () => setState(() => _selectedLevel = level)),
+                    ],
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
+            if (isDesktop)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  for (var i = 0; i < VolcanoRegion.values.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    PillChip(
-                      label: VolcanoRegion.values[i].label,
-                      selected: _selectedRegion == VolcanoRegion.values[i],
-                      onTap: () => _selectRegion(VolcanoRegion.values[i]),
-                    ),
-                  ],
+                  for (final region in VolcanoRegion.values)
+                    PillChip(label: region.label, selected: _selectedRegion == region, onTap: () => _selectRegion(region)),
                 ],
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < VolcanoRegion.values.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      PillChip(label: VolcanoRegion.values[i].label, selected: _selectedRegion == VolcanoRegion.values[i], onTap: () => _selectRegion(VolcanoRegion.values[i])),
+                    ],
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 12),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 20),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
                   child: Container(
@@ -198,7 +209,7 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+              padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 12, isDesktop ? 0 : 20, 4),
               child: Wrap(
                 spacing: 14,
                 runSpacing: 6,
@@ -210,16 +221,10 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
                           Container(
                             width: 10,
                             height: 10,
-                            decoration: BoxDecoration(
-                              color: level.color,
-                              shape: BoxShape.circle,
-                            ),
+                            decoration: BoxDecoration(color: level.color, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            '${level.code} ${level.label}',
-                            style: TextStyle(fontSize: 13, color: p.mut),
-                          ),
+                          Text('${level.code} ${level.label}', style: TextStyle(fontSize: 13, color: p.mut)),
                         ],
                       ),
                     )
@@ -227,10 +232,11 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
+              padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 2, isDesktop ? 0 : 20, 10),
               child: Caption('Geser peta · ketuk penanda untuk detail'),
             ),
-            SizedBox(height: MediaQuery.paddingOf(context).bottom + 92),
+            if (!isDesktop)
+              SizedBox(height: MediaQuery.paddingOf(context).bottom + 92),
           ],
         ),
       ),
