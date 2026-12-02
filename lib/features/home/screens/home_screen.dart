@@ -24,6 +24,8 @@ const Map<ActivityLevel, String> _levelRecommendations = {
       'Aktivitas normal; tetap ikuti rambu di kawasan gunung dan pantau perubahan status melalui kanal resmi.',
 };
 
+enum _HomeAction { toggleTheme, refresh, about }
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -100,49 +102,58 @@ class HomeScreen extends ConsumerWidget {
       title: 'Gunung Api',
       eyebrowSize: 26,
       titleSize: 30,
-      trailing: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 260),
-            switchInCurve: Curves.easeOut,
-            switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, animation) {
-              return RotationTransition(
-                turns: Tween<double>(begin: 0.75, end: 1).animate(animation),
-                child: FadeTransition(opacity: animation, child: child),
-              );
-            },
-            child: RoundIconButton(
-              key: ValueKey('theme-${isDark ? 'dark' : 'light'}'),
-              icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              size: 42,
-              tooltip: isDark ? 'Mode Terang' : 'Mode Gelap',
-              onPressed: () => ref
+      trailingOnTitleRow: true,
+      trailing: PopupMenuButton<_HomeAction>(
+        tooltip: 'Menu Beranda',
+        icon: const Icon(Icons.more_vert_rounded),
+        onSelected: (action) {
+          switch (action) {
+            case _HomeAction.toggleTheme:
+              ref
                   .read(themeModeProvider.notifier)
-                  .toggle(Theme.of(context).brightness),
-            ),
-          ),
-          const SizedBox(height: 8),
-          RoundIconButton(
-            icon: Icons.sync_rounded,
-            accent: true,
-            size: 42,
-            tooltip: 'Segarkan Data',
-            onPressed: () {
+                  .toggle(Theme.of(context).brightness);
+            case _HomeAction.refresh:
               ref.read(volcanoListProvider.notifier).refresh();
               ScaffoldMessenger.of(context).clearSnackBars();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Data PVMBG diperbarui.')),
               );
-            },
+            case _HomeAction.about:
+              context.push('/about');
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: _HomeAction.toggleTheme,
+            child: Row(
+              children: [
+                Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(isDark ? 'Mode Terang' : 'Mode Gelap')),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          RoundIconButton(
-            icon: Icons.info_outline_rounded,
-            size: 42,
-            tooltip: 'Tentang Aplikasi',
-            onPressed: () => context.push('/about'),
+          PopupMenuItem(
+            value: _HomeAction.refresh,
+            child: Row(
+              children: const [
+                Icon(Icons.sync_rounded),
+                SizedBox(width: 12),
+                Expanded(child: Text('Segarkan Data')),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: _HomeAction.about,
+            child: Row(
+              children: const [
+                Icon(Icons.info_outline_rounded),
+                SizedBox(width: 12),
+                Expanded(child: Text('Tentang Aplikasi')),
+              ],
+            ),
           ),
         ],
       ),

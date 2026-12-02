@@ -46,17 +46,27 @@ void main() {
     expect(find.byTooltip('Peta'), findsOneWidget);
     expect(find.byTooltip('Gunung'), findsOneWidget);
     expect(find.byTooltip('Edukasi'), findsOneWidget);
-    expect(find.byTooltip('Mode Gelap'), findsOneWidget);
-    expect(find.byTooltip('Segarkan Data'), findsOneWidget);
-    expect(find.byTooltip('Tentang Aplikasi'), findsOneWidget);
-    final themeAction = tester.getRect(find.byTooltip('Mode Gelap'));
-    final refreshAction = tester.getRect(find.byTooltip('Segarkan Data'));
-    final aboutAction = tester.getRect(find.byTooltip('Tentang Aplikasi'));
-    expect(themeAction.center.dx, closeTo(refreshAction.center.dx, 0.1));
-    expect(refreshAction.center.dx, closeTo(aboutAction.center.dx, 0.1));
-    expect(themeAction.center.dy, lessThan(refreshAction.center.dy));
-    expect(refreshAction.center.dy, lessThan(aboutAction.center.dy));
-
+    expect(find.byTooltip('Menu Beranda'), findsOneWidget);
+    expect(find.byTooltip('Mode Gelap'), findsNothing);
+    await tester.tap(find.byTooltip('Menu Beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mode Gelap'), findsOneWidget);
+    expect(find.text('Segarkan Data'), findsOneWidget);
+    expect(find.text('Tentang Aplikasi'), findsOneWidget);
+    await tester.tap(find.text('Segarkan Data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Data PVMBG diperbarui.'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+    await tester.tap(find.byTooltip('Menu Beranda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mode Gelap'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Menu Beranda'), findsOneWidget);
+    await tester.tap(find.byTooltip('Menu Beranda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tentang Aplikasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tentang & Sumber Data'), findsOneWidget);
   });
 
   test('ActivityLevel enum sorting, labels, and unknown level rejection test', () {
