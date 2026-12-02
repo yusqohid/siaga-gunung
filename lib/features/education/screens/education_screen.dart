@@ -24,86 +24,101 @@ class EducationScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
-          children: [
-            const ScreenHeader(
-              eyebrow: 'Edukasi &',
-              title: 'Panduan Mitigasi',
-            ),
-            const SizedBox(height: 18),
-            _ProgressHero(progress: progress),
-            const SizedBox(height: 16),
-            _ContinueCard(
-              progress: progress,
-              onTap: (topic) => context.push('/education/${topic.id}'),
-            ),
-            const SizedBox(height: 18),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < categories.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    PillChip(
-                      label: categories[i],
-                      selected: filter == categories[i],
-                      onTap: () => ref
-                          .read(educationFilterProvider.notifier)
-                          .state = categories[i],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            if (visibleTopics.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 40),
-                child: EmptyStateView(
-                  title: 'Tidak ada materi',
-                  message: filter == kEducationFilterUnfinished
-                      ? 'Semua materi sudah selesai dibaca. Kerja bagus.'
-                      : 'Belum ada materi pada kategori ini.',
-                  action: filter == kEducationFilterUnfinished
-                      ? TextButton(
-                          onPressed: () => ref
-                              .read(educationFilterProvider.notifier)
-                              .state = kEducationFilterAll,
-                          child: const Text('LIHAT SEMUA MATERI'),
-                        )
-                      : null,
-                ),
-              )
-            else
-              for (var i = 0; i < visibleTopics.length; i++) ...[
-                if (i > 0) const SizedBox(height: 12),
-                _TopicCard(
-                  topic: visibleTopics[i],
-                  tintIndex: EducationData.topics.indexOf(visibleTopics[i]),
-                  isCompleted: progress.isCompleted(visibleTopics[i].id),
-                  bestScore: progress.bestScore(visibleTopics[i].id),
-                  onTap: () =>
-                      context.push('/education/${visibleTopics[i].id}'),
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isDesktop = constraints.maxWidth >= 900;
+            final categoryFilters = Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final category in categories)
+                  PillChip(
+                    label: category,
+                    selected: filter == category,
+                    onTap: () => ref.read(educationFilterProvider.notifier).state = category,
+                  ),
               ],
-            if (visibleTopics.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Icon(Icons.verified_user_rounded, size: 15, color: p.mut),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Caption(
-                      'Materi bersumber dari PVMBG, BNPB, dan Kementerian Kesehatan RI.',
-                      color: p.mut,
-                      fontSize: 10,
-                    ),
+            );
+            final topics = visibleTopics.isEmpty
+                ? EmptyStateView(
+                    title: 'Tidak ada materi',
+                    message: filter == kEducationFilterUnfinished
+                        ? 'Semua materi sudah selesai dibaca. Kerja bagus.'
+                        : 'Belum ada materi pada kategori ini.',
+                    action: filter == kEducationFilterUnfinished
+                        ? TextButton(
+                            onPressed: () => ref.read(educationFilterProvider.notifier).state = kEducationFilterAll,
+                            child: const Text('LIHAT SEMUA MATERI'),
+                          )
+                        : null,
+                  )
+                : Column(
+                    children: [
+                      for (final topic in visibleTopics)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _TopicCard(
+                            topic: topic,
+                            tintIndex: EducationData.topics.indexOf(topic),
+                            isCompleted: progress.isCompleted(topic.id),
+                            bestScore: progress.bestScore(topic.id),
+                            onTap: () => context.push('/education/${topic.id}'),
+                          ),
+                        ),
+                    ],
+                  );
+
+            return ListView(
+              padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 16, isDesktop ? 0 : 20, isDesktop ? 24 : 120),
+              children: [
+                const ScreenHeader(eyebrow: 'Edukasi &', title: 'Panduan Mitigasi'),
+                const SizedBox(height: 18),
+                if (isDesktop)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          children: [
+                            _ContinueCard(progress: progress, onTap: (topic) => context.push('/education/${topic.id}')),
+                            const SizedBox(height: 12),
+                            _ProgressHero(progress: progress),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 28),
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [categoryFilters, const SizedBox(height: 14), topics],
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  _ProgressHero(progress: progress),
+                  const SizedBox(height: 16),
+                  _ContinueCard(progress: progress, onTap: (topic) => context.push('/education/${topic.id}')),
+                  const SizedBox(height: 18),
+                  SingleChildScrollView(scrollDirection: Axis.horizontal, child: categoryFilters),
+                  const SizedBox(height: 14),
+                  topics,
+                ],
+                if (visibleTopics.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Icon(Icons.verified_user_rounded, size: 15, color: p.mut),
+                      const SizedBox(width: 6),
+                      Expanded(child: Caption('Materi bersumber dari PVMBG, BNPB, dan Kementerian Kesehatan RI.', color: p.mut, fontSize: 10)),
+                    ],
                   ),
                 ],
-              ),
-            ],
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

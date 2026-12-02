@@ -39,38 +39,140 @@ class AppShell extends StatelessWidget {
     final p = context.palette;
     final selectedIndex = _calculateSelectedIndex(context);
 
-    return Scaffold(
-      extendBody: true,
-      body: child,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 4),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: p.dk,
-              borderRadius: BorderRadius.circular(34),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 900) {
+          return Scaffold(
+            body: Row(
+              children: [
+                Container(
+                  width: 240,
+                  color: p.dk,
+                  child: SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                          child: Text(
+                            'SiagaGunung',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        for (var index = 0; index < _destinations.length; index++)
+                          _DesktopNavItem(
+                            destination: _destinations[index],
+                            selected: index == selectedIndex,
+                            onTap: () => context.go(_destinations[index].path),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: ColoredBox(
+                    color: p.bg,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1440),
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: SizedBox.expand(child: child),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(_destinations.length, (index) {
-                final destination = _destinations[index];
-                final isSelected = index == selectedIndex;
-                return _NavItem(
-                  destination: destination,
-                  selected: isSelected,
-                  onTap: () => context.go(destination.path),
-                );
-              }),
+          );
+        }
+
+        return Scaffold(
+          extendBody: true,
+          body: child,
+          bottomNavigationBar: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: 4),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: p.dk,
+                  borderRadius: BorderRadius.circular(34),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(_destinations.length, (index) {
+                    final destination = _destinations[index];
+                    return _NavItem(
+                      destination: destination,
+                      selected: index == selectedIndex,
+                      onTap: () => context.go(destination.path),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DesktopNavItem extends StatelessWidget {
+  final _NavDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DesktopNavItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final foreground = selected ? AppColors.inkOnAmber : const Color(0xFFB9B9B2);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      child: Material(
+        color: selected ? p.amb : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            height: 48,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  NavGlyphIcon(glyph: destination.glyph, size: 22, color: foreground),
+                  const SizedBox(width: 12),
+                  Text(
+                    destination.label,
+                    style: TextStyle(
+                      color: foreground,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

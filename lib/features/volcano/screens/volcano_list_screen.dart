@@ -41,76 +41,100 @@ class _VolcanoListScreenState extends ConsumerState<VolcanoListScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: ScreenHeader(
-                eyebrow: 'Status aktivitas',
-                title: 'Daftar Gunung',
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: _SearchField(
-                controller: _searchController,
-                onChanged: (value) {
-                  ref.read(volcanoSearchQueryProvider.notifier).state = value;
-                },
-                onClear: () {
-                  _searchController.clear();
-                  ref.read(volcanoSearchQueryProvider.notifier).state = '';
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-            _ChipRow(
-              children: VolcanoRegion.values
-                  .map(
-                    (region) => PillChip(
-                      label: region.label,
-                      selected: selectedRegion == region,
-                      onTap: () {
-                        ref.read(volcanoRegionFilterProvider.notifier).state = region;
-                      },
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+            final filters = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ChipRow(
+                  children: VolcanoRegion.values.map((region) => PillChip(
+                    label: region.label,
+                    selected: selectedRegion == region,
+                    onTap: () => ref.read(volcanoRegionFilterProvider.notifier).state = region,
+                  )).toList(),
+                ),
+                const SizedBox(height: 8),
+                _ChipRow(
+                  children: [
+                    PillChip(
+                      label: 'Semua',
+                      selected: selectedLevel == null,
+                      onTap: () => ref.read(volcanoLevelFilterProvider.notifier).state = null,
+                    ),
+                    ...ActivityLevel.values.map((level) => PillChip(
+                      label: '${level.code} ${level.label}',
+                      selected: selectedLevel == level,
+                      onTap: () => ref.read(volcanoLevelFilterProvider.notifier).state = level,
+                    )),
+                  ],
+                ),
+              ],
+            );
+
+            return Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 16, isDesktop ? 0 : 20, 0),
+                  child: ScreenHeader(eyebrow: 'Status aktivitas', title: 'Daftar Gunung'),
+                ),
+                if (isDesktop)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 320,
+                          child: _SearchField(
+                            controller: _searchController,
+                            onChanged: (value) => ref.read(volcanoSearchQueryProvider.notifier).state = value,
+                            onClear: () {
+                              _searchController.clear();
+                              ref.read(volcanoSearchQueryProvider.notifier).state = '';
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(child: filters),
+                      ],
                     ),
                   )
-                  .toList(),
-            ),
-            const SizedBox(height: 8),
-            _ChipRow(
-              children: [
-                PillChip(
-                  label: 'Semua',
-                  selected: selectedLevel == null,
-                  onTap: () {
-                    ref.read(volcanoLevelFilterProvider.notifier).state = null;
-                  },
-                ),
-                ...ActivityLevel.values.map(
-                  (level) => PillChip(
-                    label: '${level.code} ${level.label}',
-                    selected: selectedLevel == level,
-                    onTap: () {
-                      ref.read(volcanoLevelFilterProvider.notifier).state = level;
-                    },
+                else ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    child: _SearchField(
+                      controller: _searchController,
+                      onChanged: (value) => ref.read(volcanoSearchQueryProvider.notifier).state = value,
+                      onClear: () {
+                        _searchController.clear();
+                        ref.read(volcanoSearchQueryProvider.notifier).state = '';
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  filters,
+                ],
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1000),
+                      child: listAsync.when(
+                        loading: () => const LoadingView(message: 'Memuat daftar gunung...'),
+                        error: (err, _) => ErrorView(
+                          title: 'Gagal Memuat Data',
+                          message: err.toString().replaceFirst('Exception: ', ''),
+                          onRetry: () => ref.read(volcanoListProvider.notifier).refresh(),
+                        ),
+                        data: (response) => _buildList(context, response),
+                      ),
+                    ),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: listAsync.when(
-                loading: () => const LoadingView(message: 'Memuat daftar gunung...'),
-                error: (err, _) => ErrorView(
-                  title: 'Gagal Memuat Data',
-                  message: err.toString().replaceFirst('Exception: ', ''),
-                  onRetry: () => ref.read(volcanoListProvider.notifier).refresh(),
-                ),
-                data: (response) => _buildList(context, response),
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -157,7 +181,12 @@ class _VolcanoListScreenState extends ConsumerState<VolcanoListScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 120),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        6,
+        20,
+        MediaQuery.sizeOf(context).width >= 900 ? 24 : 120,
+      ),
       children: [
         Caption(
           'Menampilkan ${filtered.length} dari ${response.totalCount}'.toUpperCase(),
@@ -184,19 +213,26 @@ class _ChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Row(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              children[i],
-            ],
-          ],
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (MediaQuery.sizeOf(context).width >= 900) {
+          return Wrap(spacing: 8, runSpacing: 4, children: children);
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

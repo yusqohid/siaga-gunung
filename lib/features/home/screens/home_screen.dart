@@ -84,13 +84,20 @@ class HomeScreen extends ConsumerWidget {
 
   /// Header shown for loading / error states too.
   Widget _buildFrame(BuildContext context, WidgetRef ref, Widget child) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
-      children: [
-        _buildHeader(context, ref),
-        const SizedBox(height: 8),
-        child,
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) => ListView(
+        padding: EdgeInsets.fromLTRB(
+          constraints.maxWidth >= 900 ? 0 : 20,
+          16,
+          constraints.maxWidth >= 900 ? 0 : 20,
+          constraints.maxWidth >= 900 ? 24 : 120,
+        ),
+        children: [
+          _buildHeader(context, ref),
+          const SizedBox(height: 8),
+          child,
+        ],
+      ),
     );
   }
 
@@ -170,105 +177,125 @@ class HomeScreen extends ConsumerWidget {
     final favorites = ref.watch(favoriteVolcanoesListProvider);
     final alerts = ref.watch(statusAlertProvider);
     final locationState = ref.watch(userLocationProvider);
-
     final topLevel = ActivityLevel.values.firstWhere(
       (level) => (counts[level.code] ?? 0) > 0,
       orElse: () => ActivityLevel.levelI,
     );
     final topCount = counts[topLevel.code] ?? 0;
-
     final priority = _pickPriorityVolcano(response.volcanoes);
     final relative = DateFormatter.formatRelativeTime(response.fetchedAt);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
-      children: [
-        _buildHeader(context, ref),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 900;
+        return ListView(
+          padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 16, isDesktop ? 0 : 20, isDesktop ? 24 : 120),
+          children: [
+            _buildHeader(context, ref),
+            if (isDesktop)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildStatusSummary(context, p, response, counts, relative, topLevel, topCount),
+                        if (alerts.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          ...alerts.map((alert) => _StatusAlertCard(alert: alert)),
+                        ],
+                        const SizedBox(height: 12),
+                        _buildActivityDistribution(counts),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 28),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (priority != null) _PriorityAlertCard(volcano: priority),
+                        _buildQuickActions(context, ref, p, favorites, locationState),
+                        const SectionTitle('Kontak darurat'),
+                        _buildEmergencyContacts(context),
+                        if (locationState.errorMessage != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Caption(locationState.errorMessage!, color: p.mut),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              _buildStatusSummary(context, p, response, counts, relative, topLevel, topCount),
+              if (alerts.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                ...alerts.map((alert) => _StatusAlertCard(alert: alert)),
+              ],
+              _buildActivityDistribution(counts),
+              _buildQuickActions(context, ref, p, favorites, locationState),
+              if (priority != null) _PriorityAlertCard(volcano: priority),
+              const SectionTitle('Kontak darurat'),
+              _buildEmergencyContacts(context),
+              if (locationState.errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Caption(locationState.errorMessage!, color: p.mut),
+                ),
+            ],
+          ],
+        );
+      },
+    );
+  }
 
-        // Hero: big count + level label
+  Widget _buildStatusSummary(
+    BuildContext context,
+    AppPalette p,
+    VolcanoListResponse response,
+    Map<String, int> counts,
+    String relative,
+    ActivityLevel topLevel,
+    int topCount,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Padding(
           padding: const EdgeInsets.only(top: 18, bottom: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: topCount.toDouble()),
-                duration: const Duration(milliseconds: 700),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) {
-                  return Text(
-                    '${value.round()}',
-                    style: TextStyle(
-                      fontSize: 150,
-                      fontWeight: FontWeight.w200,
-                      height: 0.9,
-                      letterSpacing: -7,
-                      color: p.ink,
-                    ),
-                  );
-                },
-              ),
+              Text('$topCount', style: TextStyle(fontSize: 120, fontWeight: FontWeight.w200, height: 0.9, letterSpacing: -5, color: p.ink)),
               const SizedBox(width: 10),
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'GUNUNG',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: p.ink,
-                      ),
-                    ),
-                    Text(
-                      'STATUS ${topLevel.label.toUpperCase()}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w500,
-                        color: p.mut,
-                      ),
-                    ),
+                    Text('GUNUNG', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: p.ink)),
+                    Text('STATUS ${topLevel.label.toUpperCase()}', style: TextStyle(fontSize: 12, letterSpacing: 1, fontWeight: FontWeight.w500, color: p.mut)),
                   ],
                 ),
               ),
             ],
           ),
         ),
-
-        // Sync status + total pill
         Row(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: p.amb,
-                borderRadius: BorderRadius.circular(14),
-              ),
+              decoration: BoxDecoration(color: p.amb, borderRadius: BorderRadius.circular(14)),
               child: Row(
                 children: [
-                  Text(
-                    '${response.totalCount}',
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w600,
-                      height: 1,
-                      color: AppColors.inkOnAmber,
-                    ),
-                  ),
+                  Text('${response.totalCount}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, height: 1, color: AppColors.inkOnAmber)),
                   const SizedBox(width: 8),
-                  const Text(
-                    'TOTAL\nGUNUNG',
-                    style: TextStyle(
-                      fontSize: 10,
-                      height: 1.2,
-                      letterSpacing: 1,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.inkOnAmber,
-                    ),
-                  ),
+                  const Text('TOTAL\nGUNUNG', style: TextStyle(fontSize: 10, height: 1.2, letterSpacing: 1, fontWeight: FontWeight.w500, color: AppColors.inkOnAmber)),
                 ],
               ),
             ),
@@ -277,170 +304,102 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    response.isStale ? 'Data tersimpan $relative' : 'Sinkron $relative',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: p.ink,
-                    ),
-                  ),
-                  Text(
-                    'Level IV (Awas): ${counts['IV'] ?? 0} gunung',
-                    style: TextStyle(fontSize: 14, color: p.mut),
-                  ),
+                  Text(response.isStale ? 'Data tersimpan $relative' : 'Sinkron $relative', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: p.ink)),
+                  Text('Level IV (Awas): ${counts['IV'] ?? 0} gunung', style: TextStyle(fontSize: 14, color: p.mut)),
                   if (response.warningMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        response.warningMessage!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: p.isDark
-                              ? const Color(0xFFE57368)
-                              : AppColors.levelIV,
-                        ),
-                      ),
-                    ),
+                    Text(response.warningMessage!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: p.isDark ? const Color(0xFFE57368) : AppColors.levelIV)),
                 ],
               ),
             ),
           ],
         ),
+      ],
+    );
+  }
 
-        // Escalation alerts (kept from functional spec)
-        if (alerts.isNotEmpty) ...[
+  Widget _buildActivityDistribution(Map<String, int> counts) {
+    return AppCard(
+      margin: const EdgeInsets.only(top: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _DistributionBar(counts: counts),
           const SizedBox(height: 14),
-          ...alerts.map((alert) => _StatusAlertCard(alert: alert)),
+          Row(children: [
+            Expanded(child: _LevelButton(level: ActivityLevel.levelIV, count: counts['IV'] ?? 0)),
+            const SizedBox(width: 8),
+            Expanded(child: _LevelButton(level: ActivityLevel.levelIII, count: counts['III'] ?? 0)),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: _LevelButton(level: ActivityLevel.levelII, count: counts['II'] ?? 0)),
+            const SizedBox(width: 8),
+            Expanded(child: _LevelButton(level: ActivityLevel.levelI, count: counts['I'] ?? 0)),
+          ]),
         ],
+      ),
+    );
+  }
 
-        // Activity distribution
-        AppCard(
-          margin: const EdgeInsets.only(top: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _DistributionBar(counts: counts),
-              const SizedBox(height: 14),
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: _LevelButton(level: ActivityLevel.levelIV, count: counts['IV'] ?? 0)),
-                      const SizedBox(width: 8),
-                      Expanded(child: _LevelButton(level: ActivityLevel.levelIII, count: counts['III'] ?? 0)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(child: _LevelButton(level: ActivityLevel.levelII, count: counts['II'] ?? 0)),
-                      const SizedBox(width: 8),
-                      Expanded(child: _LevelButton(level: ActivityLevel.levelI, count: counts['I'] ?? 0)),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-
-        // Quick actions
-        Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _QuickActionCard(
-                    icon: Icons.my_location_rounded,
-                    background: p.lime,
-                    caption: 'Terdekat',
-                    title: 'Deteksi GPS',
-                    onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      await ref.read(userLocationProvider.notifier).detectLocation();
-                      final state = ref.read(userLocationProvider);
-                      if (state.errorMessage != null) {
-                        messenger.showSnackBar(SnackBar(content: Text(state.errorMessage!)));
-                      } else if (state.nearbyVolcanoes.isNotEmpty) {
-                        final closest = state.nearbyVolcanoes.first;
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Terdekat: ${closest.volcano.name} (${closest.formattedDistance})',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickActionCard(
-                    icon: Icons.star_rounded,
-                    background: p.amb.withValues(alpha: 0.3),
-                    caption: 'Pantauan',
-                    title: '${favorites.length} gunung',
-                    onTap: () {
-                      ref.read(showOnlyFavoritesFilterProvider.notifier).state = true;
-                      context.go('/volcanoes');
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // Priority warning
-        if (priority != null) ...[
-          const SizedBox(height: 14),
-          _PriorityAlertCard(volcano: priority),
-        ],
-
-        // Emergency contacts
-        const SectionTitle('Kontak darurat'),
-        Row(
+  Widget _buildQuickActions(
+    BuildContext context,
+    WidgetRef ref,
+    AppPalette p,
+    List<VolcanoSummary> favorites,
+    UserLocationState locationState,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _EmergencyTile(
-                icon: Icons.phone_in_talk_rounded,
-                label: 'BNPB',
-                detail: '117',
-                onTap: () => _call(context, '117'),
+              child: _QuickActionCard(
+                icon: Icons.my_location_rounded,
+                background: p.lime,
+                caption: 'Terdekat',
+                title: 'Deteksi GPS',
+                onTap: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await ref.read(userLocationProvider.notifier).detectLocation();
+                  final state = ref.read(userLocationProvider);
+                  if (state.errorMessage != null) {
+                    messenger.showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+                  } else if (state.nearbyVolcanoes.isNotEmpty) {
+                    final closest = state.nearbyVolcanoes.first;
+                    messenger.showSnackBar(SnackBar(content: Text('Terdekat: ${closest.volcano.name} (${closest.formattedDistance})')));
+                  }
+                },
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
-              child: _EmergencyTile(
-                icon: Icons.phone_in_talk_rounded,
-                label: 'Basarnas',
-                detail: '115',
-                onTap: () => _call(context, '115'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _EmergencyTile(
-                icon: Icons.phone_in_talk_rounded,
-                label: 'PVMBG',
-                detail: '(022) 7272606',
-                onTap: () => _call(context, '0227272606'),
+              child: _QuickActionCard(
+                icon: Icons.star_rounded,
+                background: p.amb.withValues(alpha: 0.3),
+                caption: 'Pantauan',
+                title: '${favorites.length} gunung',
+                onTap: () {
+                  ref.read(showOnlyFavoritesFilterProvider.notifier).state = true;
+                  context.go('/volcanoes');
+                },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
 
-        if (locationState.errorMessage != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Caption(locationState.errorMessage!, color: p.mut),
-          ),
+  Widget _buildEmergencyContacts(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: _EmergencyTile(icon: Icons.phone_in_talk_rounded, label: 'BNPB', detail: '117', onTap: () => _call(context, '117'))),
+        const SizedBox(width: 10),
+        Expanded(child: _EmergencyTile(icon: Icons.phone_in_talk_rounded, label: 'Basarnas', detail: '115', onTap: () => _call(context, '115'))),
+        const SizedBox(width: 10),
+        Expanded(child: _EmergencyTile(icon: Icons.phone_in_talk_rounded, label: 'PVMBG', detail: '(022) 7272606', onTap: () => _call(context, '0227272606'))),
       ],
     );
   }

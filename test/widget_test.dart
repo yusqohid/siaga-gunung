@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:siaga_gunung/core/router/app_router.dart';
 import 'package:siaga_gunung/main.dart';
 import 'package:siaga_gunung/core/constants/api_constants.dart';
 import 'package:siaga_gunung/core/utils/date_formatter.dart';
@@ -68,6 +70,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tentang & Sumber Data'), findsOneWidget);
   });
+  testWidgets('desktop shell shows rail and routes all destinations', (tester) async {
+    appRouter.go('/');
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          volcanoListProvider.overrideWith(
+            (ref) => VolcanoListNotifier(_HomeVolcanoRepository()),
+          ),
+        ],
+        child: const SiagaGunungApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.text('Peta'), findsOneWidget);
+    expect(find.text('Gunung'), findsOneWidget);
+    expect(find.text('Edukasi'), findsOneWidget);
+    expect(find.text('Checklist'), findsOneWidget);
+    expect(find.text('BERANDA'), findsNothing);
+
+    for (final destination in ['Peta', 'Gunung', 'Edukasi', 'Checklist', 'Beranda']) {
+      await tester.tap(find.text(destination));
+      await tester.pumpAndSettle();
+      expect(find.text(destination), findsOneWidget);
+    }
+  });
+
+  testWidgets('mobile shell keeps bottom navigation without desktop rail', (tester) async {
+    appRouter.go('/');
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          volcanoListProvider.overrideWith(
+            (ref) => VolcanoListNotifier(_HomeVolcanoRepository()),
+          ),
+        ],
+        child: const SiagaGunungApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavGlyphIcon), findsNWidgets(5));
+    expect(find.byTooltip('Menu Beranda'), findsOneWidget);
+  });
+
 
   test('ActivityLevel enum sorting, labels, and unknown level rejection test', () {
     expect(ActivityLevel.levelIV.label, 'Awas');

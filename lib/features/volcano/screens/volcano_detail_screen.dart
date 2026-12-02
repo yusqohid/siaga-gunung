@@ -77,101 +77,75 @@ class _VolcanoDetailScreenState extends ConsumerState<VolcanoDetailScreen> {
     final isFavorite = ref.watch(favoriteVolcanoesProvider).contains(volcano.id);
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+    final contentWidth = isDesktop ? 1120.0 : double.infinity;
     return Stack(
       children: [
         SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: 110 + bottomInset),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context, volcano, topInset),
-              Transform.translate(
-                offset: const Offset(0, -30),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Gunung',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w300,
-                          height: 1.1,
-                          color: p.mut,
-                        ),
-                      ),
-                      Text(
-                        volcano.name,
-                        style: TextStyle(
-                          fontSize: 38,
-                          fontWeight: FontWeight.w600,
-                          height: 1.1,
-                          letterSpacing: -0.6,
-                          color: p.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+          padding: EdgeInsets.only(bottom: (isDesktop ? 100 : 110) + bottomInset),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(context, volcano, topInset),
+                  Transform.translate(
+                    offset: const Offset(0, -30),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _InfoPill(
-                            leading: LevelMark(level: volcano.activityLevel, size: 22),
-                            text: 'Level ${volcano.activityLevel.code} · ${volcano.activityLevel.label}',
+                          Text('Gunung', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w300, height: 1.1, color: p.mut)),
+                          Text(volcano.name, style: TextStyle(fontSize: 38, fontWeight: FontWeight.w600, height: 1.1, letterSpacing: -0.6, color: p.ink)),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _InfoPill(leading: LevelMark(level: volcano.activityLevel, size: 22), text: 'Level ${volcano.activityLevel.code} · ${volcano.activityLevel.label}'),
+                              _InfoPill(leading: Icon(Icons.location_on_outlined, size: 16, color: p.mut), text: volcano.location ?? volcano.region.label),
+                              _InfoPill(leading: Icon(Icons.schedule_rounded, size: 16, color: p.mut), text: volcano.reportPeriod ?? 'Laporan terbaru'),
+                            ],
                           ),
-                          _InfoPill(
-                            leading: Icon(Icons.location_on_outlined, size: 16, color: p.mut),
-                            text: volcano.location ?? volcano.region.label,
+                          const SizedBox(height: 22),
+                          _buildTabs(context),
+                          const SizedBox(height: 2),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            switchInCurve: Curves.easeOut,
+                            switchOutCurve: Curves.easeIn,
+                            transitionBuilder: (child, animation) => FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(begin: const Offset(0, 0.02), end: Offset.zero).animate(animation),
+                                child: child,
+                              ),
+                            ),
+                            child: KeyedSubtree(key: ValueKey(_tab), child: _buildTabBody(context, response)),
                           ),
-                          _InfoPill(
-                            leading: Icon(Icons.schedule_rounded, size: 16, color: p.mut),
-                            text: volcano.reportPeriod ?? 'Laporan terbaru',
-                          ),
+                          const SizedBox(height: 18),
+                          Caption('Laporan ${volcano.reportPeriod ?? 'terbaru'} · diambil ${DateFormatter.formatRelativeTime(volcano.fetchedAt)}'.toUpperCase()),
                         ],
                       ),
-                      const SizedBox(height: 22),
-                      _buildTabs(context),
-                      const SizedBox(height: 2),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (child, animation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 0.02),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: KeyedSubtree(
-                          key: ValueKey(_tab),
-                          child: _buildTabBody(context, response),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Caption(
-                        'Laporan ${volcano.reportPeriod ?? 'terbaru'} · diambil ${DateFormatter.formatRelativeTime(volcano.fetchedAt)}'
-                            .toUpperCase(),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         Positioned(
           left: 20,
           right: 20,
           bottom: bottomInset + 18,
-          child: _buildCta(context, volcano, isFavorite),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isDesktop ? 560 : double.infinity),
+              child: _buildCta(context, volcano, isFavorite),
+            ),
+          ),
         ),
       ],
     );
