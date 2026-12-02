@@ -100,8 +100,7 @@ class HomeScreen extends ConsumerWidget {
       title: 'Gunung Api',
       eyebrowSize: 26,
       titleSize: 30,
-      trailingOnTitleRow: true,
-      trailing: Row(
+      trailing: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedSwitcher(
@@ -124,7 +123,7 @@ class HomeScreen extends ConsumerWidget {
                   .toggle(Theme.of(context).brightness),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 8),
           RoundIconButton(
             icon: Icons.sync_rounded,
             accent: true,
@@ -138,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 8),
           RoundIconButton(
             icon: Icons.info_outline_rounded,
             size: 42,

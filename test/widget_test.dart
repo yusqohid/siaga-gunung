@@ -15,6 +15,7 @@ import 'package:siaga_gunung/features/education/providers/education_providers.da
 import 'package:siaga_gunung/features/checklist/data/checklist_data.dart';
 import 'package:siaga_gunung/shared/widgets/nav_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:siaga_gunung/features/volcano/data/repositories/volcano_repository.dart';
 
 void main() {
   setUpAll(() async {
@@ -23,7 +24,16 @@ void main() {
   });
 
   testWidgets('SiagaGunungApp smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: SiagaGunungApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          volcanoListProvider.overrideWith(
+            (ref) => VolcanoListNotifier(_HomeVolcanoRepository()),
+          ),
+        ],
+        child: const SiagaGunungApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Verify home header is rendered
@@ -36,7 +46,17 @@ void main() {
     expect(find.byTooltip('Peta'), findsOneWidget);
     expect(find.byTooltip('Gunung'), findsOneWidget);
     expect(find.byTooltip('Edukasi'), findsOneWidget);
-    expect(find.byTooltip('Checklist'), findsOneWidget);
+    expect(find.byTooltip('Mode Gelap'), findsOneWidget);
+    expect(find.byTooltip('Segarkan Data'), findsOneWidget);
+    expect(find.byTooltip('Tentang Aplikasi'), findsOneWidget);
+    final themeAction = tester.getRect(find.byTooltip('Mode Gelap'));
+    final refreshAction = tester.getRect(find.byTooltip('Segarkan Data'));
+    final aboutAction = tester.getRect(find.byTooltip('Tentang Aplikasi'));
+    expect(themeAction.center.dx, closeTo(refreshAction.center.dx, 0.1));
+    expect(refreshAction.center.dx, closeTo(aboutAction.center.dx, 0.1));
+    expect(themeAction.center.dy, lessThan(refreshAction.center.dy));
+    expect(refreshAction.center.dy, lessThan(aboutAction.center.dy));
+
   });
 
   test('ActivityLevel enum sorting, labels, and unknown level rejection test', () {
@@ -310,3 +330,34 @@ void main() {
     expect(nearbyLong.formattedDistance, '24.8 km');
   });
 }
+
+class _HomeVolcanoRepository extends VolcanoRepository {
+  @override
+  Future<VolcanoListResponse> getVolcanoList({
+    ActivityLevel? level,
+    String? search,
+    bool forceRefresh = false,
+  }) async {
+    final now = DateTime.utc(2026, 12, 2);
+    final volcanoes = [
+      for (var i = 0; i < 3; i++)
+        VolcanoSummary(
+          id: 'volcano-$i',
+          name: 'Gunung $i',
+          activityLevel: ActivityLevel.levelI,
+          levelLabel: 'Normal',
+          location: 'Jawa',
+          fetchedAt: now,
+        ),
+    ];
+    return VolcanoListResponse(
+      volcanoes: volcanoes,
+      totalCount: volcanoes.length,
+      byLevel: const {'IV': 0, 'III': 0, 'II': 0, 'I': 3},
+      fetchedAt: now,
+      isStale: false,
+      sourceDisclaimer: '',
+    );
+  }
+}
+
