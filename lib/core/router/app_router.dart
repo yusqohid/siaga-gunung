@@ -7,6 +7,7 @@ import '../../features/map/screens/volcano_map_screen.dart';
 import '../../features/volcano/screens/volcano_list_screen.dart';
 import '../../features/volcano/screens/volcano_detail_screen.dart';
 import '../../features/education/screens/education_screen.dart';
+import '../../features/education/screens/lesson_screen.dart';
 import '../../features/checklist/screens/checklist_screen.dart';
 import '../../features/about/screens/about_screen.dart';
 
@@ -54,6 +55,13 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
     // Sub-screens outside bottom navigation shell
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/education/:topicId',
+      builder: (context, state) {
+        return LessonScreen(topicId: state.pathParameters['topicId']!);
+      },
+    ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/volcanoes/:id',

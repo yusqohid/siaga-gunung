@@ -10,8 +10,11 @@ import 'package:siaga_gunung/features/volcano/providers/status_alert_provider.da
 import 'package:siaga_gunung/features/map/data/volcano_coordinates.dart';
 import 'package:siaga_gunung/features/map/services/location_service.dart';
 import 'package:siaga_gunung/features/education/data/education_data.dart';
+import 'package:siaga_gunung/features/education/data/education_models.dart';
+import 'package:siaga_gunung/features/education/providers/education_providers.dart';
 import 'package:siaga_gunung/features/checklist/data/checklist_data.dart';
 import 'package:siaga_gunung/shared/widgets/nav_icon.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUpAll(() async {
@@ -105,6 +108,104 @@ void main() {
     expect(topicIds.contains('ed-02'), true);
     expect(topicIds.contains('ed-03'), true);
     expect(topicIds.contains('ed-07'), true);
+  });
+
+  test('Education lesson structure stays micro-sized', () {
+    for (final topic in EducationData.topics) {
+      expect(topic.steps.length, greaterThanOrEqualTo(4), reason: topic.id);
+      expect(topic.steps.first.kind, StepKind.hook, reason: topic.id);
+      expect(topic.officialSource, isNotEmpty, reason: topic.id);
+
+      for (final step in topic.steps) {
+        expect(step.body.length, lessThanOrEqualTo(320), reason: topic.id);
+        expect(step.body.trim(), isNotEmpty, reason: topic.id);
+        if (step.kind == StepKind.reveal) {
+          expect(step.reveals.length, greaterThanOrEqualTo(2), reason: topic.id);
+        }
+        if (step.kind == StepKind.action) {
+          expect(step.actions.length, greaterThanOrEqualTo(2), reason: topic.id);
+        }
+      }
+    }
+  });
+
+  test('Education quiz structure is valid for every topic', () {
+    for (final topic in EducationData.topics) {
+      expect(topic.quiz.length, 3, reason: topic.id);
+
+      for (final question in topic.quiz) {
+        final reason = '${topic.id}: ${question.question}';
+        expect(question.options.length, 4, reason: reason);
+        expect(question.correctIndex, inInclusiveRange(0, 3), reason: reason);
+        expect(question.explanation.trim(), isNotEmpty, reason: reason);
+        expect(question.correctOption, question.options[question.correctIndex],
+            reason: reason);
+        expect(
+          question.options.toSet().length,
+          question.options.length,
+          reason: 'opsi duplikat — $reason',
+        );
+      }
+
+      final answers = topic.quiz.map((q) => q.correctIndex).toSet();
+      expect(answers.length, greaterThan(1),
+          reason: '${topic.id}: jawaban benar tidak boleh selalu sama');
+    }
+  });
+
+  test('EducationProgressNotifier marks completion idempotently', () async {
+    SharedPreferences.setMockInitialValues({});
+    final notifier = EducationProgressNotifier();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(notifier.state.completed, 0);
+    expect(notifier.state.nextTopic?.id, 'ed-01');
+
+    await notifier.markCompleted('ed-01');
+    await notifier.markCompleted('ed-01');
+    expect(notifier.state.completedTopicIds, {'ed-01'});
+    expect(notifier.state.completed, 1);
+    expect(notifier.state.nextTopic?.id, 'ed-02');
+
+    await notifier.reset();
+    expect(notifier.state.completed, 0);
+  });
+
+  test('EducationProgressNotifier keeps the best quiz score', () async {
+    SharedPreferences.setMockInitialValues({});
+    final notifier = EducationProgressNotifier();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(notifier.state.bestScore('ed-01'), isNull);
+
+    await notifier.saveQuizScore('ed-01', 3);
+    expect(notifier.state.bestScore('ed-01'), 3);
+
+    await notifier.saveQuizScore('ed-01', 1);
+    expect(notifier.state.bestScore('ed-01'), 3,
+        reason: 'skor lebih rendah tidak boleh menurunkan rekor');
+
+    await notifier.saveQuizScore('ed-02', 2);
+    expect(notifier.state.bestScore('ed-01'), 3);
+    expect(notifier.state.bestScore('ed-02'), 2);
+
+    await notifier.reset();
+    expect(notifier.state.bestScore('ed-01'), isNull);
+  });
+
+  test('EducationProgress restores completion and scores from storage', () async {
+    SharedPreferences.setMockInitialValues({
+      'siaga_gunung_education_progress':
+          '{"completed":["ed-01","ed-99"],"scores":{"ed-01":2,"ed-98":3}}',
+    });
+
+    final notifier = EducationProgressNotifier();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(notifier.state.completedTopicIds, {'ed-01'},
+        reason: 'id tidak dikenal harus diabaikan');
+    expect(notifier.state.bestScore('ed-01'), 2);
+    expect(notifier.state.bestScore('ed-98'), isNull);
   });
 
   test('ChecklistData default items test', () {
