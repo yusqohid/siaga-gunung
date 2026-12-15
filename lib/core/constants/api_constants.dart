@@ -20,6 +20,12 @@ class ApiConstants {
   
   static const String volcanoesEndpoint = '/api/v1/volcanoes';
   static const String healthEndpoint = '/api/v1/health';
+
+  /// Suffix endpoint zona KRB relatif terhadap satu gunung.
+  static const String hazardZonesSuffix = '/hazard-zones';
+
+  /// Template tile DEM (Terrarium) yang diteruskan backend.
+  static String terrainTilePath(int z, int x, int y) => '/api/v1/terrain/tile/$z/$x/$y';
   
   static const int connectTimeoutMs = 10000;
   static const int receiveTimeoutMs = 10000;

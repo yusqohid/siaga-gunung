@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +9,8 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/ui_kit.dart';
 import '../../map/data/volcano_coordinates.dart';
+import '../../terrain3d/providers/hazard_providers.dart';
+import '../../terrain3d/widgets/krb_layer_2d.dart';
 import '../data/models/volcano_model.dart';
 import '../providers/volcano_providers.dart';
 
@@ -35,11 +38,29 @@ class _VolcanoDetailScreenState extends ConsumerState<VolcanoDetailScreen> {
           const LoadingView(message: 'Mengambil laporan detail on-demand...'),
         ),
         error: (err, _) => _buildShell(
-          ErrorView(
-            title: 'Gagal Memuat Detail',
-            message: err.toString().replaceFirst('Exception: ', ''),
-            onRetry: () =>
-                ref.read(volcanoDetailProvider(widget.volcanoId).notifier).refresh(),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ErrorView(
+                title: 'Gagal Memuat Detail',
+                message: err.toString().replaceFirst('Exception: ', ''),
+                onRetry: () =>
+                    ref.read(volcanoDetailProvider(widget.volcanoId).notifier).refresh(),
+              ),
+              // Peta 3D tidak bergantung pada laporan MAGMA, jadi tetap bisa dibuka
+              // walaupun laporan detail gagal diambil.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
+                child: SizedBox(
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/map/3d/${widget.volcanoId}'),
+                    icon: const Icon(Icons.terrain_rounded, size: 18),
+                    label: const Text('BUKA PETA 3D'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         data: (response) => _buildDetail(context, response),
@@ -109,7 +130,9 @@ class _VolcanoDetailScreenState extends ConsumerState<VolcanoDetailScreen> {
                               _InfoPill(leading: Icon(Icons.schedule_rounded, size: 16, color: p.mut), text: volcano.reportPeriod ?? 'Laporan terbaru'),
                             ],
                           ),
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 14),
+                          _buildGeoActions(context, volcano),
+                          const SizedBox(height: 18),
                           _buildTabs(context),
                           const SizedBox(height: 2),
                           AnimatedSwitcher(
@@ -351,6 +374,78 @@ class _VolcanoDetailScreenState extends ConsumerState<VolcanoDetailScreen> {
           ],
         );
     }
+  }
+
+  /// Pintasan menuju peta 3D dan lembar zona KRB resmi untuk gunung ini.
+  Widget _buildGeoActions(BuildContext context, VolcanoDetail volcano) {
+    final p = context.palette;
+    final krb = ref.watch(hazardZonesProvider(volcano.id)).asData?.value;
+    final hasZones = krb != null && krb.hasZones;
+    final year = krb?.yearLabel;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 46,
+                child: FilledButton.icon(
+                  onPressed: () => context.push('/map/3d/${volcano.id}'),
+                  icon: const Icon(Icons.terrain_rounded, size: 18),
+                  label: const Text('PETA 3D'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: p.dk,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: SizedBox(
+                height: 46,
+                child: OutlinedButton.icon(
+                  onPressed: hasZones ? () => KrbZoneSheet.show(context, krb) : null,
+                  icon: const Icon(Icons.layers_rounded, size: 18),
+                  label: Text(hasZones ? 'ZONA KRB' : 'KRB —'),
+                  style: OutlinedButton.styleFrom(
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (hasZones)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Caption(
+              year == null
+                  ? 'Zona KRB resmi · BIG Satu Peta/PVMBG'
+                  : 'Zona KRB resmi terbit $year · BIG Satu Peta/PVMBG',
+            ),
+          )
+        else if (krb != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Caption(krb.message ?? 'Zona KRB resmi belum tersedia.'),
+          ),
+      ],
+    );
   }
 
   Widget _buildCta(

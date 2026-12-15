@@ -60,6 +60,23 @@ class AboutScreen extends StatelessWidget {
                 '• Proteksi Anomali: Jika pembaruan data dari sumber mengalami penurunan jumlah entri >20% secara tidak wajar, data cache valid dipertahankan demi keandalan informasi.\n'
                 '• On-Demand Detail: Halaman laporan detail diambil langsung secara individual saat dibuka oleh pengguna.',
           ),
+          const SizedBox(height: 12),
+          _InfoCard(
+            title: 'Peta 3D & Zona KRB',
+            icon: Icons.terrain_rounded,
+            content:
+                '• Relief 3D disusun dari data elevasi AWS Terrain Tiles (Mapzen Terrarium) yang diambil lewat cache backend, lalu dirender langsung di perangkat.\n'
+                '• Poligon Zona KRB (Kawasan Rawan Bencana I/II/III) disalin dari Peta Kawasan Rawan Bencana Gunung Api (Area) terbitan BIG Satu Peta/PVMBG, dibekukan sebagai snapshot lengkap dengan tahun terbit tiap peta.\n'
+                '• Urutan bahaya: KRB III paling berbahaya (sering terlanda awan panas/lava), lalu KRB II, lalu KRB I (umumnya aliran lahar).\n'
+                '• Lingkaran radius rekomendasi pada peta 2D berasal dari level aktivitas saat ini dan BUKAN batas KRB, sehingga ditampilkan terpisah.',
+          ),
+          const SizedBox(height: 12),
+          _InfoCard(
+            title: 'Batasan Peta KRB',
+            icon: Icons.info_outline_rounded,
+            content:
+                'Peta KRB bersifat umum dan tidak berubah mengikuti kondisi krisis. Kondisi letusan dapat melampaui batas zona yang tergambar, dan gunung tanpa data KRB tidak diberi zona perkiraan apa pun. Aplikasi ini bukan sistem peringatan dini resmi: selalu ikuti arahan PVMBG/BNPB dan pemerintah setempat.',
+          ),
           const SizedBox(height: 24),
           SizedBox(
             height: 52,
