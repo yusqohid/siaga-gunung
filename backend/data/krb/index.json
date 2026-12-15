@@ -1,0 +1,877 @@
+{
+  "version": 1,
+  "built_at": "2026-12-15T12:05:51+00:00",
+  "source": {
+    "name": "Peta Kawasan Rawan Bencana Gunung Api (Area) — BIG Satu Peta",
+    "url": "https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/11",
+    "official_map_url": "https://magma.esdm.go.id/v1/gunung-api/peta-kawasan-rawan-bencana",
+    "licence_note": "Data publik BIG Satu Peta / PVMBG; dicantumkan sumbernya di aplikasi."
+  },
+  "simplify_tolerance_deg": 0.0005,
+  "volcanoes": {
+    "agung": {
+      "name": "Agung",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1164,
+      "year_max": 2015
+    },
+    "ambang": {
+      "name": "Ambang",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 440,
+      "year_max": 2007
+    },
+    "anak-krakatau": {
+      "name": "Anak Krakatau",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 107,
+      "year_max": 2007
+    },
+    "anak-ranakah": {
+      "name": "Anak Ranakah",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 271,
+      "year_max": 2010
+    },
+    "arjuno-welirang": {
+      "name": "Arjuno Welirang",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 384,
+      "year_max": 2009
+    },
+    "awu": {
+      "name": "Awu",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 375,
+      "year_max": 2016
+    },
+    "banda-api": {
+      "name": "Banda Api",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 119,
+      "year_max": 2008
+    },
+    "batur": {
+      "name": "Batur",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 184,
+      "year_max": 2015
+    },
+    "batutara": {
+      "name": "Batutara",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 4,
+      "point_count": 100,
+      "year_max": 2012
+    },
+    "bromo": {
+      "name": "Bromo",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 149,
+      "year_max": 2015
+    },
+    "bur-ni-telong": {
+      "name": "Bur Ni Telong",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 509,
+      "year_max": 2008
+    },
+    "ciremai": {
+      "name": "Ciremai",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 859,
+      "year_max": 2006
+    },
+    "colo": {
+      "name": "Colo",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 203,
+      "year_max": 2004
+    },
+    "dempo": {
+      "name": "Dempo",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 222,
+      "year_max": 2009
+    },
+    "dieng": {
+      "name": "Dieng",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 332,
+      "year_max": 2011
+    },
+    "dukono": {
+      "name": "Dukono",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 344,
+      "year_max": 2008
+    },
+    "ebulobo": {
+      "name": "Ebulobo",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 464,
+      "year_max": 2007
+    },
+    "egon": {
+      "name": "Egon",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 381,
+      "year_max": 2005
+    },
+    "galunggung": {
+      "name": "Galunggung",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 886,
+      "year_max": 2016
+    },
+    "gamalama": {
+      "name": "Gamalama",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 368,
+      "year_max": 1996
+    },
+    "gamkonora": {
+      "name": "Gamkonora",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 469,
+      "year_max": 2006
+    },
+    "gede": {
+      "name": "Gede",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 976,
+      "year_max": 2008
+    },
+    "guntur": {
+      "name": "Guntur",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 650,
+      "year_max": 2015
+    },
+    "ibu": {
+      "name": "Ibu",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 535,
+      "year_max": 2008
+    },
+    "ijen": {
+      "name": "Ijen",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1007,
+      "year_max": 2006
+    },
+    "ile-werung": {
+      "name": "Ile Werung",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 254,
+      "year_max": 2010
+    },
+    "ili-boleng": {
+      "name": "Ili Boleng",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 424,
+      "year_max": 2010
+    },
+    "ili-lewotolok": {
+      "name": "Ili Lewotolok",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 321,
+      "year_max": 2010
+    },
+    "inielika": {
+      "name": "Inielika",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 327,
+      "year_max": 2009
+    },
+    "inierie": {
+      "name": "Inierie",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 452,
+      "year_max": 2009
+    },
+    "iya": {
+      "name": "Iya",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 227,
+      "year_max": 2010
+    },
+    "kaba": {
+      "name": "Kaba",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 659,
+      "year_max": 2008
+    },
+    "karangetang": {
+      "name": "Karangetang",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 457,
+      "year_max": 2011
+    },
+    "kelimutu": {
+      "name": "Kelimutu",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 326,
+      "year_max": 2008
+    },
+    "kelud": {
+      "name": "Kelud",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1384,
+      "year_max": 2014
+    },
+    "kerinci": {
+      "name": "Kerinci",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 921,
+      "year_max": 2014
+    },
+    "kie-besi": {
+      "name": "Kie Besi",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 307,
+      "year_max": 2008
+    },
+    "lamongan": {
+      "name": "Lamongan",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 367,
+      "year_max": 2015
+    },
+    "lereboleng": {
+      "name": "Lereboleng",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 311,
+      "year_max": 2010
+    },
+    "lewotobi-laki-laki": {
+      "name": "Lewotobi Laki-laki",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 259,
+      "year_max": 2009
+    },
+    "lewotobi-perempuan": {
+      "name": "Lewotobi Perempuan",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 350,
+      "year_max": 2009
+    },
+    "lokon": {
+      "name": "Lokon",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 481,
+      "year_max": 2015
+    },
+    "mahawu": {
+      "name": "Mahawu",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 737,
+      "year_max": 2007
+    },
+    "marapi": {
+      "name": "Marapi",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1176,
+      "year_max": 2006
+    },
+    "merapi": {
+      "name": "Merapi",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 4,
+      "point_count": 566,
+      "year_max": 2010
+    },
+    "papandayan": {
+      "name": "Papandayan",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 579,
+      "year_max": 2010
+    },
+    "peut-sague": {
+      "name": "Peut Sague",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 330,
+      "year_max": 2007
+    },
+    "raung": {
+      "name": "Raung",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1237,
+      "year_max": 2007
+    },
+    "rinjani": {
+      "name": "Rinjani",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 883,
+      "year_max": 2008
+    },
+    "rokatenda": {
+      "name": "Rokatenda",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 304,
+      "year_max": 2013
+    },
+    "ruang": {
+      "name": "Ruang",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 4,
+      "point_count": 107,
+      "year_max": 2007
+    },
+    "salak": {
+      "name": "Salak",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1165,
+      "year_max": 2006
+    },
+    "sangeangapi": {
+      "name": "Sangeangapi",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 378,
+      "year_max": 2016
+    },
+    "semeru": {
+      "name": "Semeru",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 813,
+      "year_max": 1996
+    },
+    "seulawah-agam": {
+      "name": "Seulawah Agam",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 794,
+      "year_max": 2007
+    },
+    "sinabung": {
+      "name": "Sinabung",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 292,
+      "year_max": 2015
+    },
+    "sirung": {
+      "name": "Sirung",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 327,
+      "year_max": 2010
+    },
+    "slamet": {
+      "name": "Slamet",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 1277,
+      "year_max": 2006
+    },
+    "soputan": {
+      "name": "Soputan",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 593,
+      "year_max": 2006
+    },
+    "sorikmarapi": {
+      "name": "Sorikmarapi",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 3,
+      "point_count": 500,
+      "year_max": 2008
+    },
+    "sumbing": {
+      "name": "Sumbing",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 12,
+      "point_count": 1985,
+      "year_max": 2010
+    },
+    "sundoro": {
+      "name": "Sundoro",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 811,
+      "year_max": 2007
+    },
+    "talang": {
+      "name": "Talang",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 564,
+      "year_max": 2007
+    },
+    "tambora": {
+      "name": "Tambora",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 617,
+      "year_max": 2008
+    },
+    "tandikat": {
+      "name": "Tandikat",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 638,
+      "year_max": 2007
+    },
+    "tangkoko": {
+      "name": "Tangkoko",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 304,
+      "year_max": 2010
+    },
+    "tangkuban-parahu": {
+      "name": "Tangkuban Parahu",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 5,
+      "point_count": 775,
+      "year_max": 2005
+    },
+    "wurlali": {
+      "name": "Wurlali",
+      "zones": [
+        "KRB_I",
+        "KRB_II",
+        "KRB_III"
+      ],
+      "feature_count": 6,
+      "point_count": 158,
+      "year_max": 2010
+    }
+  },
+  "app_slugs": [
+    "agung",
+    "ambang",
+    "anak-krakatau",
+    "anak-ranakah",
+    "arjuno-welirang",
+    "awu",
+    "banda-api",
+    "batur",
+    "batutara",
+    "bromo",
+    "bur-ni-telong",
+    "ciremai",
+    "colo",
+    "dempo",
+    "dieng",
+    "dukono",
+    "ebulobo",
+    "egon",
+    "galunggung",
+    "gamalama",
+    "gamkonora",
+    "gede",
+    "guntur",
+    "hobal",
+    "ibu",
+    "ijen",
+    "ile-werung",
+    "ili-boleng",
+    "ili-lewotolok",
+    "inielika",
+    "inierie",
+    "iya",
+    "kaba",
+    "karangetang",
+    "kelimutu",
+    "kelud",
+    "kerinci",
+    "kie-besi",
+    "lamongan",
+    "lereboleng",
+    "lewotobi-laki-laki",
+    "lewotobi-perempuan",
+    "lokon",
+    "mahawu",
+    "marapi",
+    "merapi",
+    "papandayan",
+    "peut-sague",
+    "raung",
+    "rinjani",
+    "rokatenda",
+    "ruang",
+    "salak",
+    "sangeangapi",
+    "semeru",
+    "seulawah-agam",
+    "sinabung",
+    "sirung",
+    "slamet",
+    "soputan",
+    "sorikmarapi",
+    "sumbing",
+    "sundoro",
+    "talang",
+    "tambora",
+    "tandikat",
+    "tangkoko",
+    "tangkuban-parahu",
+    "wurlali"
+  ],
+  "app_names_without_krb": [
+    "Hobal"
+  ],
+  "krb_names_not_in_app": [
+    "BATUKOLOK",
+    "BELIRANG BERITI",
+    "BUKIT DAUN",
+    "BUKIT LUMUT BALAI",
+    "BURNI GEUREDONG",
+    "ILE MUDA",
+    "IYANG ARGOPURO",
+    "JABOI",
+    "KARANG",
+    "KLABAT",
+    "KUNYIT",
+    "LABALEKAN",
+    "LAHENDONG",
+    "LAWU",
+    "MARGABAYUR",
+    "MERBABU",
+    "NDETU NAPI",
+    "PATUHA",
+    "PERBAKTI",
+    "POCO LEOK",
+    "PULOSARI",
+    "PUSUK BUKIT",
+    "RAJABASA",
+    "RIANG KOTANG",
+    "SARONGSONG",
+    "SEKINCAU BELIRANG",
+    "SEMPU",
+    "SIBAYAK",
+    "SIBUAL BUALI",
+    "SUKARIA",
+    "TALAGA BODAS",
+    "TALAMAU",
+    "TAMBIRA",
+    "TAMPUSU",
+    "TEMPANG",
+    "TODOKO",
+    "UNGARAN",
+    "WAESANO",
+    "WAYANG WINDU",
+    "WILIS"
+  ]
+}
