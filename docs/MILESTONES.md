@@ -1,11 +1,11 @@
 # Milestones — SiagaGunung (Android + Web)
 
-**Versi:** 1.4  
-**Acuan:** PRD SiagaGunung v1.4  
+**Versi:** 1.5  
+**Acuan:** PRD SiagaGunung v1.5  
 **Platform wajib:** Android dan Web  
 **Arsitektur yang direkomendasikan:** Flutter + FastAPI  
 **Sumber status awal:** Scraper MAGMA yang dipin ke commit `d565a3c`, dengan validasi dan cache  
-**Status Proyek:** **Selesai (M1 - M5 Terpenuhi)**
+**Status Proyek:** **Selesai (M1 - M10 Terpenuhi)**
 
 ## Ringkasan Milestone
 
@@ -18,6 +18,11 @@
 | M3 | UI status dan edukasi | **Selesai** | Beranda, daftar dinamis (69 gunung) + search & filter, detail lengkap (gambar, laporan resmi), edukasi 5 topik, dan CSS preloader web. |
 | M4 | Checklist dan hardening | **Selesai** | Checklist tas siaga tersimpan persisten di SharedPreferences (Android & Web), UI responsif, error/stale handling matang. |
 | M5 | Pengujian dan demo | **Selesai** | 11 backend test + 7 Flutter widget/unit test lulus; release APK & release Web berhasil di-build; README lengkap. |
+| M6 | Data KRB resmi + overlay 2D | **Selesai** | Snapshot KRB 68/69 gunung dari BIG Satu Peta/PVMBG, endpoint `hazard-zones`, overlay + legenda di peta 2D. |
+| M7 | Mesin terrain 3D | **Selesai** | Proxy+cache tile DEM, sampling Terrarium, mesh + hillshade, painter `drawVertices` dengan kedalaman terurut. |
+| M8 | Layar 3D + drape KRB | **Selesai** | Orbit/zoom/pitch, perbesaran ketinggian, luas area & kualitas, zona KRB ditempel ke relief dengan pemotongan ke batas terrain. |
+| M9 | Integrasi & aksesibilitas | **Selesai** | Rute `/map/3d/:id`, tombol di peta dan detail gunung, preferensi tersimpan, halaman Tentang diperbarui. |
+| M10 | Pengujian & hardening | **Selesai** | 29 backend test + 65 Flutter test lulus; release APK & Web berhasil. |
 
 ---
 
@@ -224,6 +229,73 @@
 
 Fitur-fitur di atas dipertahankan sebagai backlog pasca-MVP dan tidak memblokir rilis MVP.
 
+## M6 — Data KRB Resmi dan Overlay 2D
+
+### Tasks
+- [x] Tulis `backend/scripts/build_krb_snapshot.py`: ambil layer "Peta Kawasan Rawan Bencana Gunung Api (Area)" dari BIG Satu Peta secara **berhalaman** (permintaan penuh berukuran ~56 MB dan memutus koneksi), dengan `maxAllowableOffset` agar server ikut menyederhanakan geometri.
+- [x] Petakan nama gunung aplikasi ke nama layer dengan tabel alias eksplisit (Bur Ni Telong→BURNI TELONG, Ili Boleng→ILE BOLENG, Ili Lewotolok→LEWOTOLO, Lewotobi…, Sangeangapi→SANGEANG API, Sorikmarapi→SORIK MARAPI). Hobal tidak punya KRB dan dilaporkan apa adanya.
+- [x] Simplifikasi Douglas–Peucker sendiri (tanpa shapely) + validasi ring tertutup, minimal 4 titik, dan bbox Indonesia.
+- [x] Bekukan snapshot ke `backend/data/krb/` (`index.json` + satu GeoJSON per gunung) dan commit.
+- [x] Tambah model `hazard.py`, `hazard_service.py`, endpoint `GET /api/v1/volcanoes/{id}/hazard-zones` (200 + `available:false` untuk data kosong, tanpa 404 palsu).
+- [x] Overlay `PolygonLayer` di peta 2D, legenda tahun terbit, sheet deskripsi bahaya per zona + tautan peta resmi MAGMA.
+- [x] Pisahkan makna "radius rekomendasi PVMBG" dari KRB lewat kontrol layer.
+
+### Hasil
+- Cakupan **68/69 gunung (98,6%)**, 395 fitur, 37.235 titik, ukuran snapshot 1,2 MB (setelah simplifikasi; berkas terbesar 51 KB).
+- Merapi: 4 fitur (KRB III 2010, KRB II dua sektor, KRB I), seluruhnya membawa tahun dan deskripsi bahaya asli.
+
+---
+
+## M7 — Mesin Terrain 3D
+
+### Tasks
+- [x] `GET /api/v1/terrain/tile/{z}/{x}/{y}`: proxy + cache disk LRU, validasi z (8–14) dan x/y, whitelist host, cek `content-type: image/png`, batas ukuran, ETag/304, `Cache-Control: immutable`.
+- [x] `dem_tile_source.dart`: matematika tile slippy, pengambilan paralel (maks 6), cache memori 12 tile, dekode Terrarium via `dart:ui` (tanpa dependensi baru).
+- [x] `terrain_sampler.dart`: jahit mosaik multi-tile dan resample rata-rata area ke grid 88/112/176.
+- [x] `terrain_mesh_builder.dart`: posisi ENU, normal, ramp elevasi + hillshade, drape KRB dengan Sutherland–Hodgman.
+- [x] `terrain_painter.dart`: proyeksi kamera orbit, satu `drawVertices` per frame, urutan jauh→dekat per keranjang kedalaman, buffer dipakai ulang.
+
+### Temuan penting saat implementasi
+- Bug awal: `starts` bucket dihitung dalam satuan **sel** sedangkan penulisan indeks dalam satuan **indeks** (6 per sel) sehingga bucket saling menimpa dan relief tampak "sisir". Diverifikasi lewat tes piksel (`test/terrain_painter_test.dart`) yang mengukur cakupan relief pada kanvas sebelum dan sesudah perbaikan.
+- `TerrainGrid.heightAtLatLng` perlu toleransi 1e-9 pada tepi bbox agar titik di pinggir tidak dianggap di luar area.
+
+---
+
+## M8 — Layar 3D dan Drape KRB
+
+### Tasks
+- [x] `volcano_3d_screen.dart`: header gunung + level, reset kamera, pemilih luas (12/30/60 km) dan kualitas (Rendah/Sedang/Tinggi), slider perbesaran ketinggian, sakelar zona KRB, tombol INFO ZONA.
+- [x] Gestur orbit/pinch/pitch + scroll wheel untuk Web; LOD otomatis (stride 2) selama gestur.
+- [x] Drape KRB: tinggi disampel bilinear, dipotong ke batas relief agar jalur lahar KRB I tidak menggantung di luar terrain, urutan gambar KRB I → II → III.
+- [x] Legend elevasi (min/max meter), legenda KRB + tahun, atribusi sumber, petunjuk gestur.
+- [x] State memuat/error/retry dan pesan "KRB belum tersedia".
+
+---
+
+## M9 — Integrasi, Preferensi, dan Dokumentasi
+
+### Tasks
+- [x] Rute `/map/3d/:id` (di luar shell, tombol kembali) dan tombol "PETA 3D" di kartu gunung terpilih pada peta serta di halaman detail.
+- [x] Tombol "ZONA KRB" di detail gunung yang membuka lembar zona (tahun + deskripsi bahaya + tautan resmi).
+- [x] Preferensi 3D (luas, kualitas, perbesaran, sakelar KRB) disimpan di `SharedPreferences`.
+- [x] Peta 2D: kontrol layer (KRB & radius rekomendasi), legenda, dan pesan untuk gunung tanpa data.
+- [x] Halaman Tentang: kartu "Peta 3D & Zona KRB" dan "Batasan Peta KRB"; PRD v1.5 §16A dan README diperbarui.
+
+---
+
+## M10 — Pengujian dan Hardening
+
+### Tasks
+- [x] Backend: `test_hazard_api.py` (struktur zona, urutan, bbox, gunung tanpa data, id tak dikenal, keutuhan snapshot) dan `test_terrain_proxy.py` (validasi z/x/y, hit cache, ETag/304, upstream non-PNG, upstream 404, anti-SSRF, pemangkasan cache LRU).
+- [x] Flutter: `terrain_engine_test.dart` (matematika tile, pemilihan zoom, dekode Terrarium dari PNG uji, grid, drape + pemotongan, geometri), `terrain_painter_test.dart` (cakupan piksel relief, LOD, rotasi kamera), `hazard_models_test.dart` (GeoJSON Polygon/MultiPolygon/lubang, urutan zona, tahun, data kosong), `volcano_3d_screen_test.dart` (loading/error/sukses/id tak dikenal), `map_krb_layer_test.dart` (overlay muncul setelah gunung dipilih, pesan saat data tidak ada).
+- [x] Seluruh tes lama tetap lulus; release APK & Web dibangun ulang.
+
+### Hasil
+- **29 tes backend** dan **65 tes Flutter** lulus.
+- Regression pada tes lama: tidak ada.
+
+---
+
 ## Urutan Demonstrasi
 
 1. Buka Web dan tunjukkan daftar gunung serta metadata pembaruan.
@@ -233,7 +305,9 @@ Fitur-fitur di atas dipertahankan sebagai backlog pasca-MVP dan tidak memblokir 
 5. Uji checklist dan reload Web.
 6. Buka aplikasi Android dan tunjukkan data inti yang sama dari backend.
 7. Uji checklist Android setelah aplikasi dibuka kembali.
-8. Jelaskan bahwa status diambil dari sumber MAGMA, scraper tidak resmi dapat berubah.
+8. Buka peta, pilih gunung, dan tunjukkan overlay Zona KRB beserta legenda tahun terbit.
+9. Buka "PETA 3D", putar relief, ubah perbesaran ketinggian, dan tunjukkan zona KRB yang menempel pada lereng.
+10. Jelaskan bahwa status diambil dari sumber MAGMA (scraper tidak resmi) dan bahwa batas KRB disalin dari terbitan resmi BIG Satu Peta/PVMBG.
 
 ## Definition of Done
 
