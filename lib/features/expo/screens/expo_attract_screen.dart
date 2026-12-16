@@ -128,7 +128,15 @@ class _ExpoAttractScreenState extends ConsumerState<ExpoAttractScreen>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxHeight < 720;
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final narrow = width < 700;
+        final short = height < 620;
+        final horizontal = narrow ? 20.0 : 48.0;
+        final titleFont = narrow
+            ? (width < 380 ? 34.0 : 42.0)
+            : (short ? 52.0 : 76.0);
+
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -145,174 +153,275 @@ class _ExpoAttractScreenState extends ConsumerState<ExpoAttractScreen>
                   ),
                 ),
               ),
-            const IgnorePointer(
+            IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      Color(0xD9000000),
-                      Color(0x66000000),
-                      Color(0x1A000000),
-                    ],
-                    stops: [0.0, 0.58, 1.0],
-                  ),
+                  gradient: narrow
+                      ? const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0xF2000000),
+                            Color(0xB3000000),
+                            Color(0xCC000000),
+                          ],
+                          stops: [0.0, 0.5, 1.0],
+                        )
+                      : const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            Color(0xD9000000),
+                            Color(0x66000000),
+                            Color(0x1A000000),
+                          ],
+                          stops: [0.0, 0.58, 1.0],
+                        ),
                 ),
               ),
             ),
-            Positioned(
-              top: 16,
-              left: 18,
-              child: Listener(
-                onPointerDown: (_) => _startHold(),
-                onPointerUp: (_) => _cancelHold(),
-                onPointerCancel: (_) => _cancelHold(),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.local_fire_department_rounded,
-                        color: AppColors.amber,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'SiagaGunung · Operator: tahan 3 dtk',
-                        style: TextStyle(color: Colors.white54, fontSize: 11.5),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (!ExhibitConfig.kioskBuild)
-              Positioned(
-                top: 14,
-                right: 18,
-                child: TextButton.icon(
-                  onPressed: () => context.go('/'),
-                  icon: const Icon(Icons.home_outlined, size: 18),
-                  label: const Text('Ke aplikasi'),
-                  style: TextButton.styleFrom(foregroundColor: Colors.white70),
-                ),
-              ),
-            Positioned(
-              left: compact ? 36 : 56,
-              top: 0,
-              bottom: 0,
-              width: math.min(constraints.maxWidth * 0.62, 860),
+            SafeArea(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 7,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      narrow ? 12 : 18,
+                      narrow ? 8 : 14,
+                      narrow ? 12 : 18,
+                      0,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.amber.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: AppColors.amber.withValues(alpha: 0.55),
-                      ),
-                    ),
-                    child: const Text(
-                      'BOOTH PAMERAN · SIMULASI EDUKASI',
-                      style: TextStyle(
-                        color: AppColors.amber,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: compact ? 14 : 20),
-                  Text(
-                    ExhibitConfig.title,
-                    style: TextStyle(
-                      color: AppColors.amber,
-                      fontSize: compact ? 58 : 84,
-                      height: 0.98,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5,
-                      shadows: const [
-                        Shadow(color: Color(0x66FF6A1F), blurRadius: 28),
+                    child: Row(
+                      children: [
+                        Listener(
+                          onPointerDown: (_) => _startHold(),
+                          onPointerUp: (_) => _cancelHold(),
+                          onPointerCancel: (_) => _cancelHold(),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.45),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: Colors.white12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.local_fire_department_rounded,
+                                  color: AppColors.amber,
+                                  size: 15,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  narrow
+                                      ? 'Operator'
+                                      : 'SiagaGunung · Operator: tahan 3 dtk',
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        if (!ExhibitConfig.kioskBuild)
+                          TextButton.icon(
+                            onPressed: () => context.go('/'),
+                            icon: const Icon(Icons.home_outlined, size: 17),
+                            label: const Text('Beranda'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white70,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              minimumSize: const Size(0, 36),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              textStyle: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    ExhibitConfig.tagline,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: compact ? 20 : 26,
-                      height: 1.25,
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, viewport) {
+                        return SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: viewport.maxHeight,
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: horizontal,
+                                vertical: narrow ? 10 : 18,
+                              ),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 880,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: narrow ? 11 : 14,
+                                          vertical: narrow ? 5 : 7,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.amber.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.amber.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'BOOTH PAMERAN · SIMULASI EDUKASI',
+                                          style: TextStyle(
+                                            color: AppColors.amber,
+                                            fontSize: narrow ? 10 : 12.5,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: narrow ? 0.9 : 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: narrow ? 10 : 18),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          ExhibitConfig.title,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: TextStyle(
+                                            color: AppColors.amber,
+                                            fontSize: titleFont,
+                                            height: 0.98,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 1.5,
+                                            shadows: const [
+                                              Shadow(
+                                                color: Color(0x66FF6A1F),
+                                                blurRadius: 28,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: narrow ? 8 : 12),
+                                      Text(
+                                        ExhibitConfig.tagline,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: narrow
+                                              ? 15
+                                              : (short ? 19 : 24),
+                                          height: 1.25,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      SizedBox(height: narrow ? 12 : 22),
+                                      _IntroStep(
+                                        number: '1',
+                                        narrow: narrow,
+                                        text: ExhibitConfig.touchUi
+                                            ? 'Pilih gunung, lalu GESER jari kiri-kanan sekuatnya.'
+                                            : 'Pilih gunung, lalu GONCANG mouse kiri-kanan sekuatnya.',
+                                      ),
+                                      _IntroStep(
+                                        number: '2',
+                                        narrow: narrow,
+                                        text: 'Seismograf naik → status naik Level I sampai IV.',
+                                      ),
+                                      _IntroStep(
+                                        number: '3',
+                                        narrow: narrow,
+                                        text: 'Ambil 3 keputusan penyelamatan. Skormu masuk papan rekor!',
+                                      ),
+                                      SizedBox(height: narrow ? 12 : 26),
+                                      Opacity(
+                                        opacity: pulse,
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: narrow ? 18 : 28,
+                                            vertical: narrow ? 13 : 16,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.amber,
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: AppColors.amber
+                                                    .withValues(alpha: 0.45),
+                                                blurRadius: 30,
+                                                spreadRadius: 2,
+                                              ),
+                                            ],
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              'KLIK DI MANA SAJA UNTUK MULAI',
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: TextStyle(
+                                                color: const Color(0xFF151513),
+                                                fontSize: narrow ? 14.5 : 20,
+                                                fontWeight: FontWeight.w900,
+                                                letterSpacing: 1.1,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                  SizedBox(height: compact ? 18 : 26),
-                  _IntroStep(
-                    number: '1',
-                    text: 'Pilih gunung, lalu GONCANG mouse kiri-kanan sekuatnya.',
-                  ),
-                  _IntroStep(
-                    number: '2',
-                    text: 'Seismograf naik → status naik Level I sampai IV.',
-                  ),
-                  _IntroStep(
-                    number: '3',
-                    text: 'Ambil 3 keputusan penyelamatan. Skormu masuk papan rekor!',
-                  ),
-                  SizedBox(height: compact ? 20 : 30),
-                  Opacity(
-                    opacity: pulse,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
-                        vertical: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.amber,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.amber.withValues(alpha: 0.45),
-                            blurRadius: 30,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: const Text(
-                        'KLIK DI MANA SAJA UNTUK MULAI',
-                        style: TextStyle(
-                          color: Color(0xFF151513),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      narrow ? 12 : 20,
+                      0,
+                      narrow ? 12 : 20,
+                      narrow ? 10 : 16,
+                    ),
+                    child: _buildTicker(
+                      bundle,
+                      stats.totalPlays,
+                      record,
+                      top,
+                      narrow: narrow,
                     ),
                   ),
                 ],
               ),
-            ),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 16,
-              child: _buildTicker(bundle, stats.totalPlays, record, top),
             ),
           ],
         );
@@ -324,8 +433,9 @@ class _ExpoAttractScreenState extends ConsumerState<ExpoAttractScreen>
     ExpoBundle bundle,
     int plays,
     LeaderEntry? record,
-    List<SnapshotVolcano> top,
-  ) {
+    List<SnapshotVolcano> top, {
+    required bool narrow,
+  }) {
     final counts = [
       ('IV', bundle.countLevel('IV'), AppColors.levelIV),
       ('III', bundle.countLevel('III'), AppColors.levelIII),
@@ -336,8 +446,34 @@ class _ExpoAttractScreenState extends ConsumerState<ExpoAttractScreen>
         .map((v) => '${v.name} (${v.level?.label ?? '-'})')
         .join(' · ');
 
+    Widget chip(String text, {Color? color, bool dot = false}) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dot)
+            Container(
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.only(right: 5),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+          Text(
+            text,
+            style: TextStyle(
+              color: color ?? Colors.white,
+              fontSize: narrow ? 11.5 : 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+    }
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 13 : 18,
+        vertical: narrow ? 9 : 12,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xE61A1A17),
         borderRadius: BorderRadius.circular(18),
@@ -351,84 +487,77 @@ class _ExpoAttractScreenState extends ConsumerState<ExpoAttractScreen>
               const Icon(
                 Icons.sensors_rounded,
                 color: AppColors.amber,
-                size: 18,
+                size: 17,
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'PANTAUAN GUNUNG API HARI INI',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                ),
-              ),
-              const SizedBox(width: 14),
-              for (final entry in counts)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: entry.$3,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${entry.$2} ${entry.$1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const Spacer(),
-              Text(
-                '$plays pengunjung sudah mencoba',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (record != null) ...[
-                const SizedBox(width: 16),
-                const Icon(
-                  Icons.emoji_events_rounded,
-                  color: AppColors.amber,
-                  size: 16,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'REKOR ${record.score} · ${record.initials} · ${record.shakeSeconds.toStringAsFixed(1)} dtk',
-                  style: const TextStyle(
-                    color: AppColors.amber,
-                    fontSize: 12.5,
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  'PANTAUAN GUNUNG API HARI INI',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: narrow ? 10.5 : 12,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: narrow ? 0.7 : 1.1,
                   ),
                 ),
-              ],
+              ),
             ],
           ),
           const SizedBox(height: 6),
+          Wrap(
+            spacing: narrow ? 9 : 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final entry in counts)
+                _countChip(entry.$2, entry.$1, entry.$3),
+              chip('$plays pengunjung sudah mencoba', color: Colors.white70),
+              if (record != null)
+                chip(
+                  'REKOR ${record.score} · ${record.initials} · '
+                  '${record.shakeSeconds.toStringAsFixed(1)} dtk',
+                  color: AppColors.amber,
+                ),
+            ],
+          ),
+          const SizedBox(height: 5),
           Text(
             names.isEmpty
                 ? 'Data status tersimpan lokal (snapshot).'
                 : '$names — data snapshot lokal, sumber PVMBG/MAGMA Indonesia.',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(
+              color: Colors.white54,
+              fontSize: narrow ? 10.5 : 12,
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _countChip(int count, String roman, Color color) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          margin: const EdgeInsets.only(right: 5),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        Text(
+          '$count $roman',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -436,19 +565,25 @@ class _ExpoAttractScreenState extends ConsumerState<ExpoAttractScreen>
 class _IntroStep extends StatelessWidget {
   final String number;
   final String text;
+  final bool narrow;
 
-  const _IntroStep({required this.number, required this.text});
+  const _IntroStep({
+    required this.number,
+    required this.text,
+    this.narrow = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final size = narrow ? 22.0 : 26.0;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: narrow ? 6 : 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: size,
+            height: size,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
               color: Color(0xFF2C2C27),
@@ -456,20 +591,20 @@ class _IntroStep extends StatelessWidget {
             ),
             child: Text(
               number,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.amber,
-                fontSize: 13,
+                fontSize: narrow ? 11.5 : 13,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: narrow ? 8 : 10),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white70,
-                fontSize: 16.5,
+                fontSize: narrow ? 14 : 16.5,
                 height: 1.3,
               ),
             ),

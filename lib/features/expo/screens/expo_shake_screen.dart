@@ -393,8 +393,10 @@ class _ExpoShakeScreenState extends ConsumerState<ExpoShakeScreen>
     final shape = _shapeFor(_phase == _Phase.horizon ? 4 : level);
     final heat = ((level - 1) / 3).clamp(0.0, 1.0);
     final camera = _cameraForFrame();
-    final compact = constraints.maxHeight < 720;
+    final narrow = constraints.maxWidth < 700;
+    final compact = constraints.maxHeight < 720 || narrow;
     final stride = _lastIntensity > 0.55 ? 2 : 1;
+    final seismoHeight = narrow ? 68.0 : (compact ? 84.0 : 104.0);
 
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -449,61 +451,222 @@ class _ExpoShakeScreenState extends ConsumerState<ExpoShakeScreen>
                 ),
               ),
             ),
-            Positioned(
-              top: compact ? 12 : 18,
-              left: 18,
-              right: 18,
-              child: _buildHud(asset, style, compact),
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: compact ? 10 : 16,
-              height: compact ? 84 : 104,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: SeismographPainter(
-                    samples: _samples,
-                    color: _phase == _Phase.horizon
-                        ? AppColors.levelIV
-                        : style.color,
-                    level: level,
+            SafeArea(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    top: compact ? 8 : 18,
+                    left: narrow ? 8 : 18,
+                    right: narrow ? 8 : 18,
+                    child: _buildHud(asset, style, compact, narrow),
                   ),
-                ),
+                  Positioned(
+                    left: narrow ? 6 : 16,
+                    right: narrow ? 6 : 16,
+                    bottom: narrow ? 6 : 16,
+                    height: seismoHeight,
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: SeismographPainter(
+                          samples: _samples,
+                          color: _phase == _Phase.horizon
+                              ? AppColors.levelIV
+                              : style.color,
+                          level: level,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_phase == _Phase.shaking && _engine.meter < 6)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: seismoHeight + (narrow ? 14 : 24),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: narrow ? 12 : 24,
+                        ),
+                        child: Center(child: _buildHint(narrow)),
+                      ),
+                    ),
+                  if (_phase == _Phase.decision || _phase == _Phase.feedback)
+                    Positioned.fill(
+                      child: DecisionOverlay(
+                        level: _questionLevel,
+                        question: _question!,
+                        secondsLeft: _secondsLeft,
+                        chosenIndex: _chosenIndex,
+                        feedback: _phase == _Phase.feedback,
+                        timedOut: _timedOut,
+                        onChoose: (index) => _submitAnswer(index),
+                        onContinue: _continueAfterFeedback,
+                      ),
+                    ),
+                  if (_phase == _Phase.horizon)
+                    Positioned.fill(child: _buildHorizon()),
+                ],
               ),
             ),
-            if (_phase == _Phase.shaking && _engine.meter < 6)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: (compact ? 84 : 104) + 24,
-                child: Center(child: _buildHint()),
-              ),
-            if (_phase == _Phase.decision || _phase == _Phase.feedback)
-              Positioned.fill(
-                child: DecisionOverlay(
-                  level: _questionLevel,
-                  question: _question!,
-                  secondsLeft: _secondsLeft,
-                  chosenIndex: _chosenIndex,
-                  feedback: _phase == _Phase.feedback,
-                  timedOut: _timedOut,
-                  onChoose: (index) => _submitAnswer(index),
-                  onContinue: _continueAfterFeedback,
-                ),
-              ),
-            if (_phase == _Phase.horizon)
-              Positioned.fill(child: _buildHorizon()),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHud(ExpoStageAsset asset, ExpoLevelStyle style, bool compact) {
+  Widget _buildLevelBadge(ExpoLevelStyle style, {required bool narrow}) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 10 : 18,
+        vertical: narrow ? 5 : 9,
+      ),
+      decoration: BoxDecoration(
+        color: style.color,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: style.color.withValues(alpha: 0.55),
+            blurRadius: 24,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Text(
+        'LEVEL ${style.roman} — ${style.label}',
+        maxLines: 1,
+        style: TextStyle(
+          color: const Color(0xFF151513),
+          fontWeight: FontWeight.w900,
+          fontSize: narrow ? 12.5 : 18,
+          letterSpacing: narrow ? 0.4 : 0.7,
+        ),
+      ),
+    );
+  }
+
+  Widget _meterBar(ExpoLevelStyle style, {required double width}) {
+    return Container(
+      width: width,
+      height: 12,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: (_engine.meter / 100).clamp(0.0, 1.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: style.color,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHud(
+    ExpoStageAsset asset,
+    ExpoLevelStyle style,
+    bool compact,
+    bool narrow,
+  ) {
     final volcano = asset.volcano;
     final meter = _engine.meter;
     final realLevel = volcano.realLevel;
+    final meta =
+        '${volcano.elevationMeters} m · ${volcano.province}'
+        '${realLevel != null ? ' · Status asli hari ini: ${realLevel.title} (${realLevel.label})' : ''}';
+
+    if (narrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 34,
+                height: 34,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => context.go('/expo/pilih'),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white70,
+                    size: 22,
+                  ),
+                  tooltip: 'Batalkan',
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      volcano.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              _buildLevelBadge(style, narrow: true),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  'AKTIVITAS SEISMIK ${meter.round()}%',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${_engine.shakeSeconds.toStringAsFixed(1)} dtk',
+                style: const TextStyle(
+                  color: AppColors.amber,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          _meterBar(style, width: double.infinity),
+        ],
+      );
+    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,8 +692,7 @@ class _ExpoShakeScreenState extends ConsumerState<ExpoShakeScreen>
               ),
               const SizedBox(height: 2),
               Text(
-                '${volcano.elevationMeters} m · ${volcano.province}'
-                '${realLevel != null ? ' · Status asli hari ini: ${realLevel.title} (${realLevel.label})' : ''}',
+                meta,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white70, fontSize: 13.5),
@@ -542,33 +704,7 @@ class _ExpoShakeScreenState extends ConsumerState<ExpoShakeScreen>
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? 14 : 18,
-                vertical: compact ? 7 : 9,
-              ),
-              decoration: BoxDecoration(
-                color: style.color,
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: [
-                  BoxShadow(
-                    color: style.color.withValues(alpha: 0.55),
-                    blurRadius: 24,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: Text(
-                'LEVEL ${style.roman} — ${style.label}',
-                style: TextStyle(
-                  color: const Color(0xFF151513),
-                  fontWeight: FontWeight.w900,
-                  fontSize: compact ? 15 : 18,
-                  letterSpacing: 0.7,
-                ),
-              ),
-            ),
+            _buildLevelBadge(style, narrow: false),
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -594,50 +730,39 @@ class _ExpoShakeScreenState extends ConsumerState<ExpoShakeScreen>
               ],
             ),
             const SizedBox(height: 5),
-            Container(
-              width: compact ? 220 : 260,
-              height: 12,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: (meter / 100).clamp(0.0, 1.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: style.color,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            _meterBar(style, width: compact ? 220 : 260),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildHint() {
+  Widget _buildHint(bool narrow) {
     final pulse = 0.65 + 0.35 * math.sin(_time * 6.0);
     return Opacity(
       opacity: pulse,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+        padding: EdgeInsets.symmetric(
+          horizontal: narrow ? 14 : 26,
+          vertical: narrow ? 9 : 14,
+        ),
         decoration: BoxDecoration(
           color: const Color(0xFF1B1B19).withValues(alpha: 0.88),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: AppColors.amber.withValues(alpha: 0.7)),
         ),
-        child: const Text(
-          'GERAKKAN MOUSE KIRI-KANAN SEKUATNYA!  (atau tekan ← → / SPASI)',
+        child: Text(
+          ExhibitConfig.touchUi
+              ? 'GESER JARI KIRI-KANAN SEKUATNYA! (atau ketuk berulang)'
+              : (narrow
+                    ? 'GERAKKAN MOUSE KIRI-KANAN SEKUATNYA!'
+                    : 'GERAKKAN MOUSE KIRI-KANAN SEKUATNYA!  (atau tekan ← → / SPASI)'),
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 20,
+            fontSize: narrow ? 12.5 : 20,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
+            letterSpacing: 0.4,
           ),
         ),
       ),
@@ -646,89 +771,97 @@ class _ExpoShakeScreenState extends ConsumerState<ExpoShakeScreen>
 
   Widget _buildHorizon() {
     final progress = (_horizonElapsed / 4.2).clamp(0.0, 1.0);
+    final size = MediaQuery.sizeOf(context);
+    final narrow = size.width < 700;
+
     return Container(
       color: const Color(0xFF2A0806)
           .withValues(alpha: 0.78 + 0.12 * math.sin(_time * 12)),
       alignment: Alignment.center,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 940),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 22,
-                  vertical: 10,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(narrow ? 18 : 28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 940),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: narrow ? 16 : 22,
+                    vertical: narrow ? 8 : 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.levelIV,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'LEVEL IV — AWAS',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: narrow ? 18 : 26,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: narrow ? 1.0 : 1.6,
+                    ),
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.levelIV,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  'LEVEL IV — AWAS',
+                SizedBox(height: narrow ? 14 : 24),
+                Text(
+                  'Gunung di layar ini baru saja mencapai status tertinggi.',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.6,
+                    fontSize: narrow ? 18 : 28,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Gunung di layar ini baru saja mencapai status tertinggi.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  height: 1.3,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    const TextSpan(
-                      text: 'Ini simulasi. ',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                SizedBox(height: narrow ? 10 : 16),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: 'Ini simulasi. ',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const TextSpan(
+                        text:
+                            'Di dunia nyata, status gunung ditetapkan PVMBG dari pengamatan '
+                            'seismik dan visual — bukan dari satu goncangan. '
+                            'Saat status benar-benar naik, yang menyelamatkan adalah kesiapsiagaanmu.',
+                      ),
+                    ],
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: narrow ? 14 : 19,
+                      height: 1.45,
                     ),
-                    const TextSpan(
-                      text:
-                          'Di dunia nyata, status gunung ditetapkan PVMBG dari pengamatan '
-                          'seismik dan visual — bukan dari satu goncangan. '
-                          'Saat status benar-benar naik, yang menyelamatkan adalah kesiapsiagaanmu.',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: narrow ? 16 : 26),
+                SizedBox(
+                  width: math.min(360, size.width - 96),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 8,
+                      backgroundColor: Colors.white24,
+                      valueColor: const AlwaysStoppedAnimation(AppColors.amber),
                     ),
-                  ],
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 19,
-                    height: 1.45,
                   ),
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 26),
-              SizedBox(
-                width: 360,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 8,
-                    backgroundColor: Colors.white24,
-                    valueColor: const AlwaysStoppedAnimation(AppColors.amber),
+                const SizedBox(height: 10),
+                Text(
+                  'Menyiapkan hasil…',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: narrow ? 12 : 14,
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Menyiapkan hasil…',
-                style: TextStyle(color: Colors.white60, fontSize: 14),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

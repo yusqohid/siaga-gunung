@@ -76,19 +76,24 @@ class _ExpoVolcanoPickScreenState extends ConsumerState<ExpoVolcanoPickScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxHeight < 720;
-        final cross = constraints.maxWidth >= 1100 ? 3 : 2;
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final narrow = width < 640;
+        final compact = height < 720 || narrow;
+        final cross = width >= 1100 ? 3 : (narrow ? 1 : 2);
+        final hPad = narrow ? 14.0 : (compact ? 28.0 : 40.0);
+        final vPad = narrow ? 10.0 : (compact ? 14.0 : 22.0);
+        final ratio = narrow
+            ? 2.35
+            : (width >= 1100 ? (compact ? 2.15 : 1.7) : 1.9);
+
         return Padding(
-          padding: EdgeInsets.fromLTRB(
-            compact ? 28 : 40,
-            compact ? 14 : 22,
-            compact ? 28 : 40,
-            compact ? 12 : 20,
-          ),
+          padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, narrow ? 8 : 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   IconButton(
                     onPressed: () => context.go('/expo/attract'),
@@ -97,47 +102,69 @@ class _ExpoVolcanoPickScreenState extends ConsumerState<ExpoVolcanoPickScreen> {
                       color: Colors.white70,
                     ),
                     tooltip: 'Kembali',
+                    visualDensity: narrow ? VisualDensity.compact : null,
                   ),
-                  const SizedBox(width: 6),
+                  if (!ExhibitConfig.kioskBuild)
+                    IconButton(
+                      onPressed: () => context.go('/'),
+                      icon: const Icon(
+                        Icons.home_outlined,
+                        color: Colors.white70,
+                      ),
+                      tooltip: 'Beranda',
+                      visualDensity: narrow ? VisualDensity.compact : null,
+                    ),
+                  const SizedBox(width: 2),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'PILIH GUNUNGMU',
-                          style: TextStyle(
-                            color: AppColors.amber,
-                            fontSize: compact ? 30 : 38,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
-                            height: 1.05,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'PILIH GUNUNGMU',
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: AppColors.amber,
+                              fontSize: narrow ? 24 : (compact ? 30 : 38),
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                              height: 1.05,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 3),
-                        const Text(
+                        Text(
                           'Status di bawah ini data asli hari ini (snapshot offline · sumber PVMBG/MAGMA Indonesia).',
-                          maxLines: 1,
+                          maxLines: narrow ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white60, fontSize: 14),
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: narrow ? 11.5 : 14,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: compact ? 12 : 18),
+              SizedBox(height: compact ? 8 : 18),
               Expanded(
                 child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: narrow
+                      ? const AlwaysScrollableScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
                   itemCount: stages.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: cross,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: compact ? 2.15 : 1.7,
+                    crossAxisSpacing: narrow ? 10 : 16,
+                    mainAxisSpacing: narrow ? 10 : 16,
+                    childAspectRatio: ratio,
                   ),
                   itemBuilder: (context, index) =>
-                      _StageCard(asset: stages[index]),
+                      _StageCard(asset: stages[index], narrow: narrow),
                 ),
               ),
             ],
@@ -150,8 +177,9 @@ class _ExpoVolcanoPickScreenState extends ConsumerState<ExpoVolcanoPickScreen> {
 
 class _StageCard extends StatefulWidget {
   final ExpoStageAsset asset;
+  final bool narrow;
 
-  const _StageCard({required this.asset});
+  const _StageCard({required this.asset, this.narrow = false});
 
   @override
   State<_StageCard> createState() => _StageCardState();
@@ -199,7 +227,12 @@ class _StageCardState extends State<_StageCard> {
             borderRadius: BorderRadius.circular(22),
             onTap: () => context.go('/expo/goncang/${volcano.id}'),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+              padding: EdgeInsets.fromLTRB(
+                widget.narrow ? 14 : 20,
+                widget.narrow ? 12 : 16,
+                widget.narrow ? 14 : 20,
+                widget.narrow ? 10 : 14,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -210,9 +243,9 @@ class _StageCardState extends State<_StageCard> {
                           volcano.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
-                            fontSize: 28,
+                            fontSize: widget.narrow ? 21 : 28,
                             fontWeight: FontWeight.w800,
                             height: 1.1,
                           ),
@@ -247,7 +280,10 @@ class _StageCardState extends State<_StageCard> {
                     '${volcano.elevationMeters} m · ${volcano.province}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white60, fontSize: 13),
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: widget.narrow ? 11.5 : 13,
+                    ),
                   ),
                   const Spacer(),
                   Text(
@@ -256,32 +292,37 @@ class _StageCardState extends State<_StageCard> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: level == null ? Colors.white54 : color,
-                      fontSize: 13.5,
+                      fontSize: widget.narrow ? 12 : 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: widget.narrow ? 6 : 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.vibration_rounded,
                         color: AppColors.amber,
-                        size: 18,
+                        size: widget.narrow ? 16 : 18,
                       ),
-                      const SizedBox(width: 7),
-                      const Text(
-                        'KLIK UNTUK GONCANG',
-                        style: TextStyle(
-                          color: AppColors.amber,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.9,
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          ExhibitConfig.touchUi
+                              ? 'TAP UNTUK GONCANG'
+                              : 'KLIK UNTUK GONCANG',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.amber,
+                            fontSize: widget.narrow ? 11.5 : 13,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       Container(
-                        width: 30,
-                        height: 30,
+                        width: widget.narrow ? 26 : 30,
+                        height: widget.narrow ? 26 : 30,
                         decoration: BoxDecoration(
                           color: AppColors.amber.withValues(
                             alpha: _hover ? 1 : 0.18,
@@ -290,7 +331,7 @@ class _StageCardState extends State<_StageCard> {
                         ),
                         child: Icon(
                           Icons.arrow_forward_rounded,
-                          size: 18,
+                          size: widget.narrow ? 15 : 18,
                           color: _hover
                               ? const Color(0xFF151513)
                               : AppColors.amber,

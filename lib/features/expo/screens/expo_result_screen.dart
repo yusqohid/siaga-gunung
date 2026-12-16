@@ -131,16 +131,37 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final compact = constraints.maxHeight < 720;
-              final pad = compact ? 24.0 : 36.0;
+              final narrow = constraints.maxWidth < 760;
+              final compact = constraints.maxHeight < 720 || narrow;
+              final pad = narrow ? 16.0 : (compact ? 24.0 : 36.0);
+
+              if (narrow) {
+                return ListView(
+                  padding: EdgeInsets.all(pad),
+                  children: [
+                    _buildLeft(result, compact, narrow),
+                    const SizedBox(height: 18),
+                    _buildRight(result, compact, narrow),
+                  ],
+                );
+              }
+
               return Padding(
                 padding: EdgeInsets.all(pad),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(flex: 5, child: _buildLeft(result, compact)),
+                    Expanded(
+                      flex: 5,
+                      child: _buildLeft(result, compact, narrow),
+                    ),
                     SizedBox(width: compact ? 22 : 34),
-                    Expanded(flex: 6, child: _buildRight(result, compact)),
+                    Expanded(
+                      flex: 6,
+                      child: SingleChildScrollView(
+                        child: _buildRight(result, compact, narrow),
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -151,19 +172,19 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
     );
   }
 
-  Widget _buildLeft(ExpoRunResult result, bool compact) {
+  Widget _buildLeft(ExpoRunResult result, bool compact, bool narrow) {
     final level = result.volcano.realLevel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'HASIL GUNCANGAN',
           style: TextStyle(
             color: AppColors.amber,
-            fontSize: 13,
+            fontSize: narrow ? 11 : 13,
             fontWeight: FontWeight.w800,
-            letterSpacing: 1.6,
+            letterSpacing: narrow ? 1.2 : 1.6,
           ),
         ),
         const SizedBox(height: 8),
@@ -171,7 +192,7 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
           result.volcano.name,
           style: TextStyle(
             color: Colors.white,
-            fontSize: compact ? 34 : 44,
+            fontSize: narrow ? 28 : (compact ? 34 : 44),
             fontWeight: FontWeight.w800,
             height: 1.05,
           ),
@@ -180,9 +201,12 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
         Text(
           '${result.volcano.province}'
           '${level != null ? ' · status asli hari ini: ${level.title} (${level.label})' : ''}',
-          style: const TextStyle(color: Colors.white60, fontSize: 13.5),
+          style: TextStyle(
+            color: Colors.white60,
+            fontSize: narrow ? 11.5 : 13.5,
+          ),
         ),
-        SizedBox(height: compact ? 16 : 24),
+        SizedBox(height: compact ? 14 : 24),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -193,7 +217,7 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
                 '${result.score}',
                 style: TextStyle(
                   color: AppColors.amber,
-                  fontSize: compact ? 96 : 128,
+                  fontSize: narrow ? 78 : (compact ? 96 : 128),
                   fontWeight: FontWeight.w900,
                   height: 0.9,
                   letterSpacing: -2,
@@ -208,7 +232,7 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
                   'POIN',
                   style: TextStyle(
                     color: Colors.white70,
-                    fontSize: compact ? 16 : 20,
+                    fontSize: narrow ? 14 : (compact ? 16 : 20),
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.4,
                   ),
@@ -217,9 +241,9 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Wrap(
-          spacing: 10,
+          spacing: 8,
           runSpacing: 8,
           children: [
             _Chip(
@@ -227,92 +251,133 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
               icon: Icons.military_tech_rounded,
               color: AppColors.amber,
               filled: true,
+              narrow: narrow,
             ),
             _Chip(
               label: '${result.shakeSeconds.toStringAsFixed(1)} DETIK GONCANG',
               icon: Icons.timer_outlined,
               color: Colors.white70,
+              narrow: narrow,
             ),
             _Chip(
               label: '${result.decisionsCorrect}/3 KEPUTUSAN BENAR',
               icon: Icons.verified_outlined,
               color: Colors.white70,
+              narrow: narrow,
             ),
           ],
         ),
         SizedBox(height: compact ? 14 : 22),
-        const Text(
+        Text(
           'Ini simulasi edukasi — bukan sistem peringatan dini. '
           'Status gunung asli ditetapkan PVMBG dari pengamatan data seismik & visual.',
-          style: TextStyle(color: Colors.white38, fontSize: 12.5, height: 1.4),
+          style: TextStyle(
+            color: Colors.white38,
+            fontSize: narrow ? 11 : 12.5,
+            height: 1.4,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildRight(ExpoRunResult result, bool compact) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'KEPUTUSAN PETUGAS',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.4,
+  Widget _buildRight(ExpoRunResult result, bool compact, bool narrow) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'KEPUTUSAN PETUGAS',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: narrow ? 11 : 12.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final answer in result.answers)
+          _DecisionRow(answer: answer, narrow: narrow),
+        SizedBox(height: compact ? 8 : 14),
+        Container(
+          padding: EdgeInsets.fromLTRB(
+            narrow ? 12 : 16,
+            narrow ? 10 : 12,
+            narrow ? 12 : 16,
+            narrow ? 10 : 14,
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1B1B18),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'TULIS INISIALMU (3 HURUF) — ATAU KETIK DARI KEYBOARD',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: narrow ? 9.5 : 11.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: narrow ? 0.7 : 1.1,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var i = 0; i < ExhibitConfig.initialsLength; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: _InitialSlot(
+                        letter: i < _initials.length ? _initials[i] : '',
+                        narrow: narrow,
+                      ),
+                    ),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: _backspace,
+                    icon: const Icon(Icons.backspace_outlined, size: 16),
+                    label: const Text('HAPUS'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white70,
+                      textStyle: TextStyle(fontSize: narrow ? 11 : 13),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _LetterGrid(onLetter: _appendLetter),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (narrow) ...[
+          FilledButton.icon(
+            onPressed: _save,
+            icon: const Icon(Icons.emoji_events_rounded),
+            label: const Text('SIMPAN & LIHAT PAPAN REKOR'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.amber,
+              foregroundColor: const Color(0xFF151513),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.6,
+                fontSize: 13.5,
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          for (final answer in result.answers) _DecisionRow(answer: answer),
-          SizedBox(height: compact ? 8 : 14),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1B18),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white12),
+          OutlinedButton(
+            onPressed: () => context.go('/expo/pilih'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white24),
+              padding: const EdgeInsets.symmetric(vertical: 14),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'TULIS INISIALMU (3 HURUF) — ATAU KETIK DARI KEYBOARD',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    for (var i = 0; i < ExhibitConfig.initialsLength; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: _InitialSlot(
-                          letter: i < _initials.length ? _initials[i] : '',
-                        ),
-                      ),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: _backspace,
-                      icon: const Icon(Icons.backspace_outlined, size: 16),
-                      label: const Text('HAPUS'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                _LetterGrid(onLetter: _appendLetter),
-              ],
-            ),
+            child: const Text('MAIN LAGI'),
           ),
-          const SizedBox(height: 12),
+        ] else
           Row(
             children: [
               OutlinedButton(
@@ -346,22 +411,22 @@ class _ExpoResultScreenState extends ConsumerState<ExpoResultScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Otomatis lanjut ke papan rekor dalam $_secondsLeft dtk'
-            '${_initials.length < ExhibitConfig.initialsLength ? ' · tanpa 3 huruf dipakai ${ExhibitConfig.defaultInitials}' : ''}',
-            style: const TextStyle(color: Colors.white38, fontSize: 12),
-          ),
-        ],
-      ),
+        const SizedBox(height: 8),
+        Text(
+          'Otomatis lanjut ke papan rekor dalam $_secondsLeft dtk'
+          '${_initials.length < ExhibitConfig.initialsLength ? ' · tanpa 3 huruf dipakai ${ExhibitConfig.defaultInitials}' : ''}',
+          style: TextStyle(color: Colors.white38, fontSize: narrow ? 10.5 : 12),
+        ),
+      ],
     );
   }
 }
 
 class _DecisionRow extends StatelessWidget {
   final DecisionAnswer answer;
+  final bool narrow;
 
-  const _DecisionRow({required this.answer});
+  const _DecisionRow({required this.answer, this.narrow = false});
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +435,10 @@ class _DecisionRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        padding: EdgeInsets.symmetric(
+          horizontal: narrow ? 10 : 12,
+          vertical: narrow ? 7 : 9,
+        ),
         decoration: BoxDecoration(
           color: const Color(0xFF1B1B18),
           borderRadius: BorderRadius.circular(14),
@@ -384,9 +452,9 @@ class _DecisionRow extends StatelessWidget {
                   ? Icons.check_circle_rounded
                   : Icons.cancel_rounded,
               color: color,
-              size: 20,
+              size: narrow ? 17 : 20,
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,7 +464,7 @@ class _DecisionRow extends StatelessWidget {
                     '${answer.timedOut ? ' (waktu habis)' : ''}',
                     style: TextStyle(
                       color: style.color,
-                      fontSize: 12.5,
+                      fontSize: narrow ? 10.5 : 12.5,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.4,
                     ),
@@ -404,9 +472,9 @@ class _DecisionRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     answer.question.correctOption,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 13.5,
+                      fontSize: narrow ? 12.5 : 13.5,
                       height: 1.3,
                     ),
                   ),
@@ -425,18 +493,23 @@ class _Chip extends StatelessWidget {
   final IconData icon;
   final Color color;
   final bool filled;
+  final bool narrow;
 
   const _Chip({
     required this.label,
     required this.icon,
     required this.color,
     this.filled = false,
+    this.narrow = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 10 : 13,
+        vertical: narrow ? 6 : 8,
+      ),
       decoration: BoxDecoration(
         color: filled ? color : Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(999),
@@ -445,13 +518,13 @@ class _Chip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: filled ? const Color(0xFF151513) : color),
+          Icon(icon, size: 15, color: filled ? const Color(0xFF151513) : color),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               color: filled ? const Color(0xFF151513) : color,
-              fontSize: 12.5,
+              fontSize: narrow ? 10.5 : 12.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.6,
             ),
@@ -464,14 +537,15 @@ class _Chip extends StatelessWidget {
 
 class _InitialSlot extends StatelessWidget {
   final String letter;
+  final bool narrow;
 
-  const _InitialSlot({required this.letter});
+  const _InitialSlot({required this.letter, this.narrow = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 54,
-      height: 60,
+      width: narrow ? 44 : 54,
+      height: narrow ? 50 : 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: letter.isEmpty
@@ -485,9 +559,9 @@ class _InitialSlot extends StatelessWidget {
       ),
       child: Text(
         letter,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.amber,
-          fontSize: 30,
+          fontSize: narrow ? 24 : 30,
           fontWeight: FontWeight.w900,
         ),
       ),
@@ -503,32 +577,42 @@ class _LetterGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    return Column(
-      children: [
-        for (var row = 0; row < 2; row++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 5),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = row * 13; i < (row + 1) * 13; i++)
-                  _LetterButton(
-                    letter: letters[i],
-                    onTap: () => onLetter(letters[i]),
-                  ),
-              ],
-            ),
-          ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth < 460 ? 7 : 13;
+        final spacing = 4.0;
+        final size =
+            ((constraints.maxWidth - (columns - 1) * spacing) / columns).clamp(
+              28.0,
+              40.0,
+            );
+        return Wrap(
+          spacing: spacing,
+          runSpacing: 5,
+          children: [
+            for (var i = 0; i < letters.length; i++)
+              _LetterButton(
+                letter: letters[i],
+                width: size,
+                onTap: () => onLetter(letters[i]),
+              ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _LetterButton extends StatefulWidget {
   final String letter;
+  final double width;
   final VoidCallback onTap;
 
-  const _LetterButton({required this.letter, required this.onTap});
+  const _LetterButton({
+    required this.letter,
+    required this.width,
+    required this.onTap,
+  });
 
   @override
   State<_LetterButton> createState() => _LetterButtonState();
@@ -546,7 +630,7 @@ class _LetterButtonState extends State<_LetterButton> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: Container(
-          width: 40,
+          width: widget.width,
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -557,7 +641,7 @@ class _LetterButtonState extends State<_LetterButton> {
             widget.letter,
             style: TextStyle(
               color: _hover ? const Color(0xFF151513) : Colors.white,
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),

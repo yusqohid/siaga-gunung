@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../providers/expo_providers.dart';
@@ -116,6 +117,19 @@ class _OperatorMenuDialog extends ConsumerWidget {
             style: const TextStyle(color: Colors.white70),
           ),
           const SizedBox(height: 12),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.home_outlined, color: Colors.white70),
+            title: const Text(
+              'Buka Beranda aplikasi',
+              style: TextStyle(color: Colors.white),
+            ),
+            onTap: () {
+              final router = GoRouter.of(context);
+              Navigator.of(context).pop();
+              router.go('/');
+            },
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(

@@ -324,7 +324,12 @@ tulis `docs/RUNBOOK_PAMERAN.md`, perbarui README/MILESTONES.
   (memang opsional). Inisial arcade, displacement puncak + warna panas, partikel abu,
   dan pilih gunung semuanya masuk.
 - **Tes**: 39 tes Flutter baru (engine, skor, bank keputusan, aset, alur widget,
-  persistensi papan rekor); total **104 tes Flutter** lulus; `flutter analyze` bersih.
+  persistensi papan rekor); total **109 tes Flutter** lulus; `flutter analyze` bersih.
+- **Revisi responsif (setelah uji pengguna)**: semua layar expo kini responsif untuk
+  ponsel (diuji 390×844 di Chrome dan widget test), termasuk attract, pilih gunung,
+  goncang + keputusan, hasil + inisial, dan papan rekor. Navigasi kembali ke Beranda:
+  tombol "Beranda" di attract (build non-kiosk), ikon home di layar pilih, dan menu
+  operator "Buka Beranda aplikasi" (juga di build kiosk).
 - **Verifikasi browser (Chrome headless 1366×768)**: attract → pilih Merapi → goncang
   (Level II & III; benar dan timeout) → Level IV → hasil skor 600 (2/3 benar) → inisial
   → papan rekor. Navigasi & permainan berjalan **tanpa satu pun request jaringan**

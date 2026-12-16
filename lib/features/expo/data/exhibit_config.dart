@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Semua konstanta permainan pameran "GUNCANG GUNUNG!" di satu tempat agar
 /// mudah disetel saat uji coba kering di booth.
 class ExhibitConfig {
@@ -78,4 +80,10 @@ class ExhibitConfig {
 
   /// `--dart-define=KIOSK=true`: tanpa jalan keluar ke aplikasi utama.
   static const bool kioskBuild = bool.fromEnvironment('KIOSK');
+
+  /// True di browser ponsel (Android/iOS): teks instruksi memakai "geser jari".
+  static bool get touchUi =>
+      kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 }

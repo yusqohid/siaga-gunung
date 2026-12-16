@@ -82,6 +82,7 @@ flowchart LR
    - Skor = 300 × keputusan benar + bonus kecepatan (maks 1500), gelar Relawan → Master Siaga, inisial arcade 3 huruf, **papan rekor lokal top 8**, statistik pengunjung, layar tarik perhatian (attract) dan reset otomatis antar pengunjung.
    - **Jalan penuh tanpa internet**: bundel offline `assets/exhibit/` (snapshot 69 gunung, grid elevasi 88×88 lima gunung, poligon KRB) dibangun oleh `tool/build_exhibit_assets.py`.
    - Menu operator ber-PIN (tahan logo 3 dtk), build khusus booth dengan `--dart-define=EXPO=true --dart-define=KIOSK=true`. Panduan lengkap: [`docs/RUNBOOK_PAMERAN.md`](docs/RUNBOOK_PAMERAN.md).
+   - Responsif untuk ponsel (390×844) hingga monitor booth (1366×768, 1920×1080); di browser ponsel instruksi otomatis menjadi "geser jari". Kembali ke Beranda lewat tombol **Beranda** di layar attract (build non-kiosk), ikon home di layar pilih, atau menu operator → **Buka Beranda aplikasi**.
 
 ---
 

@@ -123,3 +123,26 @@ Saat pengunjung bertanya: **ini simulasi edukasi**, bukan sistem peringatan dini
 Di dunia nyata, status gunung ditetapkan PVMBG dari pengamatan data seismik dan
 visual — bukan dari satu goncangan. Sumber materi: PVMBG / BNPB; peta KRB: BIG
 Satu Peta; elevasi: AWS Terrain Tiles.
+
+## 10. Navigasi: kembali ke Beranda aplikasi
+
+| Build | Cara masuk | Cara kembali ke Beranda |
+|---|---|---|
+| Aplikasi biasa (`flutter build web --release`, mis. Netlify) | Aplikasi mulai di Beranda; tekan kartu **GUNCANG GUNUNG!** atau menu **Guncang!** di sidebar desktop | Di layar attract tekan tombol **Beranda** (kanan atas); di layar pilih gunung ada ikon 🏠; atau menu operator → **Buka Beranda aplikasi** |
+| Booth (`--dart-define=EXPO=true`, tanpa `KIOSK`) | Langsung ke layar attract | Tombol **Beranda** di kanan atas layar attract |
+| Booth kiosk (`EXPO=true KIOSK=true`) | Langsung ke layar attract | Tombol Beranda disembunyikan agar pengunjung tidak keluar. Operator: tahan tombol **Operator** kiri atas 3 dtk → PIN `2468` → **Buka Beranda aplikasi**. Alternatif: buka URL root (`/`) |
+
+Rute URL memakai hash (`/#/expo/attract`, `/#/expo/pilih`, `/#/expo/goncang/merapi`,
+`/#/expo/papan`), jadi refresh browser tetap membuka halaman yang sama. Halaman utama
+aplikasi ada di `/`.
+
+## 11. Mobile / layar kecil
+
+Layar pameran responsif untuk ponsel (diuji di 390×844) dan desktop (1366×768,
+1920×1080):
+- Layar attract menyusun ulang judul, langkah, tombol, dan ticker secara vertikal.
+- Kartu pilih gunung menjadi satu kolom dan bisa digulir; layar hasil & papan rekor
+  juga bisa digulir; tombol huruf inisial otomatis 7 kolom di layar sempit.
+- Di browser ponsel, instruksi berubah menjadi **"GESER JARI KIRI-KANAN"** dan kartu
+  bertuliskan **"TAP UNTUK GONCANG"**; menggeser jari atau mengetuk berulang sama-sama
+  mengisi meter aktivitas seismik. Keyboard fisik tetap berfungsi sebagai fallback.
