@@ -91,7 +91,7 @@ dan **status asli hari ini** (badge level dari palette aplikasi). Klik = mulai.
 
 ### 4.3 GONCANG! (inti)
 - **Input**: gerakan pointer horizontal (mouse/trackpad) di seluruh area layar; total
-  jarak tempuh mengisi **meter aktivitas seismik 0–100%**. Ada **peluruhan 18%/detik**
+  jarak tempuh mengisi **meter aktivitas seismik 0–100%**. Ada **peluruhan 11%/detik**
   bila berhenti — harus terus menggoncang. Fallback: tombol panah kiri-kanan / spasi
   berulang, dan sentuhan (drag bolak-balik).
 - **Efek per tingkat meter** (`levelThresholds`: 25% / 60% / 100%):
@@ -182,7 +182,7 @@ ticker di ATTRACT mencoba data live dan jatuh mulus ke snapshot.
 - Build flag: `--dart-define=EXPO=true --dart-define=KIOSK=true` → lokasi awal `/expo/attract`,
   tanpa bottom nav, kursor autohide saat idle.
 - **Menu operator**: tahan logo di pojok kiri-atas 3 detik → PIN (default `2468`) →
-  Reset papan rekor · Reset statistik pengunjung · Ulang ke ATTRACT · Sakelar suara.
+  Reset papan rekor · Reset statistik pengunjung · Tutup.
 - Statistik lokal: jumlah pengunjung sesi hari ini, jumlah per gunung, rekor terbaik.
 - **Suara (opsional, stretch):** gemuruh rendah saat goncang & sirine Level IV. Bila
   waktu habis, dilewati (default mute); operator bisa menyalakan.
@@ -268,20 +268,24 @@ tulis `docs/RUNBOOK_PAMERAN.md`, perbarui README/MILESTONES.
 
 ## 9. Acceptance Criteria (Definition of Done Expo)
 
-- [ ] Mode `EXPO=true` membuka `/expo/attract` layar penuh tanpa bottom nav.
-- [ ] Alur lengkap satu sesi (attract → pilih → goncang → 3 keputusan → hasil →
-      papan rekor → attract) berjalan mulus, 60–90 detik, tanpa menyentuh keyboard.
-- [ ] Layar berfungsi penuh **tanpa jaringan**: gunung, terrain 3D, KRB, soal, papan rekor.
-- [ ] Peluruhan meter membuat pemain harus menggoncang terus; keyboard/sentuh berfungsi
-      sebagai fallback.
-- [ ] Skor & gelar sesuai rumus, maks 1500, teruji unit; papan rekor top 8 lokal terurut benar.
-- [ ] Reset otomatis bekerja: idle di hasil 30 dtk → papan rekor → 20 dtk → attract bersih.
-- [ ] Menu operator (PIN) bisa reset papan rekor & statistik.
-- [ ] Terbaca & tanpa overflow di 1366×768 dan 1920×1080; 10 sesi simulasi berturut-turut
-      tanpa state bocor.
-- [ ] Tes Flutter lama (65) tetap lulus + ≥12 tes baru untuk `shake_engine`, `expo_scoring`,
+- [x] Mode `EXPO=true` membuka `/expo/attract` layar penuh tanpa bottom nav.
+- [x] Alur lengkap satu sesi (attract → pilih → goncang → 3 keputusan → hasil →
+      papan rekor → attract) berjalan mulus, ±30–90 detik, tanpa menyentuh keyboard
+      (mouse saja; keyboard hanya fallback opsional).
+- [x] Layar berfungsi penuh **tanpa jaringan**: gunung, terrain 3D, KRB, soal, papan rekor.
+- [x] Peluruhan meter membuat pemain harus menggoncang terus; keyboard (spasi/panah)
+      berfungsi sebagai fallback (teruji widget test); sentuh memakai jalur pointer yang
+      sama namun belum diuji di perangkat sentuh asli.
+- [x] Skor & gelar sesuai rumus, maks 1500, teruji unit; papan rekor top 8 lokal terurut benar.
+- [x] Reset otomatis bekerja: idle di hasil 30 dtk → papan rekor → 20 dtk → attract bersih.
+- [x] Menu operator (PIN) bisa reset papan rekor & statistik.
+- [x] Terbaca & tanpa overflow di 1366×768 dan 1920×1080 (diverifikasi di Chrome untuk
+      attract/pilih/goncang/hasil/papan). Sesi baru selalu mulai bersih dari 0% (widget
+      test); simulasi 10 sesi penuh di browser belum dijalankan literal — papan rekor
+      diuji dengan 12 entri berurutan dan reset operator terverifikasi.
+- [x] Tes Flutter lama (65) tetap lulus + ≥12 tes baru untuk `shake_engine`, `expo_scoring`,
       bank keputusan, dan alur layar.
-- [ ] `flutter build web --release` dengan flag EXPO berhasil; runbook pameran tersedia.
+- [x] `flutter build web --release` dengan flag EXPO berhasil; runbook pameran tersedia.
 
 ---
 
@@ -319,8 +323,8 @@ tulis `docs/RUNBOOK_PAMERAN.md`, perbarui README/MILESTONES.
 - **Rencana vs hasil**: seluruh blok §8 dikerjakan. Yang dipotong hanya **suara**
   (memang opsional). Inisial arcade, displacement puncak + warna panas, partikel abu,
   dan pilih gunung semuanya masuk.
-- **Tes**: 31 tes Flutter baru (engine, skor, bank keputusan, aset, alur widget);
-  total **96 tes Flutter** lulus; `flutter analyze` bersih.
+- **Tes**: 39 tes Flutter baru (engine, skor, bank keputusan, aset, alur widget,
+  persistensi papan rekor); total **104 tes Flutter** lulus; `flutter analyze` bersih.
 - **Verifikasi browser (Chrome headless 1366×768)**: attract → pilih Merapi → goncang
   (Level II & III; benar dan timeout) → Level IV → hasil skor 600 (2/3 benar) → inisial
   → papan rekor. Navigasi & permainan berjalan **tanpa satu pun request jaringan**

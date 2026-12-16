@@ -61,7 +61,7 @@ lokal. Jadi cabut wifi pun booth tetap jalan.
 - **Layar tarik perhatian** berjalan sendiri (gunung 3D berputar, status 69
   gunung, jumlah pengunjung, rekor booth).
 - Pengunjung cukup **klik di mana saja** untuk mulai.
-- Satu sesi 60–90 detik. Semua layar reset otomatis:
+- Satu sesi ±30–90 detik. Semua layar reset otomatis:
   - pilih gunung idle 90 dtk → kembali ke layar tarik perhatian;
   - layar hasil idle 30 dtk → otomatis simpan skor & buka papan rekor;
   - papan rekor 20 dtk → kembali ke layar tarik perhatian.
@@ -110,6 +110,9 @@ dan poligon KRB dari `backend/data/krb/`. Hasil ditulis ke `assets/exhibit/`.
 3. Di **Level II, III, IV** muncul **Keputusan Petugas** (10 dtk): pilih tindakan
    penyelamatan yang benar. Benar +300 poin; salah tetap dijelaskan.
 4. Setelah Level IV: skor = 300 × jawaban benar + bonus kecepatan (maks 600).
+   Kalau goncangan terasa terlalu cepat/lambat di laptop booth, setel
+   `pxPerPercent` (kecil = lebih mudah) atau `decayPerSecond` di
+   `lib/features/expo/data/exhibit_config.dart` lalu build ulang.
    Gelar: Relawan (≤599), Penjaga (600–999), Ahli (1000–1299), Master (≥1300).
 5. Tulis **3 inisial** (klik huruf atau ketik dari keyboard) → **Simpan & Lihat
    Papan Rekor**.

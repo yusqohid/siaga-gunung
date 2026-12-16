@@ -23,7 +23,7 @@
 | M8 | Layar 3D + drape KRB | **Selesai** | Orbit/zoom/pitch, perbesaran ketinggian, luas area & kualitas, zona KRB ditempel ke relief dengan pemotongan ke batas terrain. |
 | M9 | Integrasi & aksesibilitas | **Selesai** | Rute `/map/3d/:id`, tombol di peta dan detail gunung, preferensi tersimpan, halaman Tentang diperbarui. |
 | M10 | Pengujian & hardening | **Selesai** | 29 backend test + 65 Flutter test lulus; release APK & Web berhasil. |
-| M16 | Mode pameran "GUNCANG GUNUNG!" | **Selesai** | Booth interaktif 3D + seismograf + 3 keputusan + papan rekor; bundel offline 272 KB; 96 Flutter test lulus; build web EXPO diverifikasi di browser. |
+| M16 | Mode pameran "GUNCANG GUNUNG!" | **Selesai** | Booth interaktif 3D + seismograf + 3 keputusan + papan rekor; bundel offline 272 KB; 104 Flutter test lulus; build web EXPO diverifikasi di browser (1366×768 & 1920×1080, operator PIN). |
 
 ---
 
@@ -308,7 +308,7 @@ Acuan: [`PLAN_EXPO_GUNCANG_GUNUNG.md`](PLAN_EXPO_GUNCANG_GUNUNG.md) · Runbook: 
 - [x] Layar GONCANG: relief 3D hasil `TerrainGeometryBuilder` dengan puncak membesar & menghangat per level, drape KRB ikut, kamera bergetar, partikel abu, seismograf `CustomPainter`, HUD level + meter + waktu, overlay keputusan (jawab/timeout) dan layar penutup Level IV berisi disclaimer simulasi.
 - [x] Layar tarik perhatian (terrain berputar, ticker status snapshot 69 gunung, jumlah pengunjung, rekor booth), pilih 5 gunung dengan status asli hari ini, layar hasil (skor, gelar, ringkasan keputusan, inisial arcade 3 huruf via klik/ketik), papan rekor lokal top 8, statistik harian, reset otomatis via idle timer, menu operator ber-PIN (default `2468`).
 - [x] Rute `/expo/*` di luar shell + flag build `EXPO=true` / `KIOSK=true`; kartu CTA di Beranda dan item sidebar desktop "Guncang!".
-- [x] Tes: 31 tes Flutter baru (`expo_shake_engine`, `expo_scoring`, `expo_decision_bank`, `expo_assets`, `expo_flow`) — total **96 tes Flutter lulus**; `flutter analyze` bersih.
+- [x] Tes: 39 tes Flutter baru (`expo_shake_engine`, `expo_scoring`, `expo_decision_bank`, `expo_assets`, `expo_flow`, `expo_leaderboard`) — total **104 tes Flutter lulus**; `flutter analyze` bersih. Termasuk uji reset otomatis (pilih 90 dtk, hasil 30 dtk, papan 20 dtk), sesi baru mulai dari 0%, fallback keyboard, dan persistensi papan rekor 12 entri.
 - [x] Verifikasi di Chrome headless (1366×768): attract → pilih Merapi → goncang sampai Level II/III → jawab (benar & timeout) → Level IV → hasil (skor 600, 2/3 benar) → inisial → papan rekor; **tanpa request jaringan** setelah halaman dibuka (offline-safe).
 - [x] `flutter build web --release --dart-define=EXPO=true --dart-define=KIOSK=true` berhasil.
 - [x] Dokumentasi: `docs/RUNBOOK_PAMERAN.md`, README (fitur + cara build booth), `docs/PLAN_EXPO_GUNCANG_GUNUNG.md`.

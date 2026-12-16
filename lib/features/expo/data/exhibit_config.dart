@@ -18,13 +18,18 @@ class ExhibitConfig {
 
   // --- interaksi goncang --------------------------------------------------
   /// Jarak pointer (px) yang menambah 1% meter aktivitas seismik.
-  static const double pxPerPercent = 350.0;
+  ///
+  /// Disetel dari uji coba: goncangan trackpad wajar (~3000-4000 px/dtk)
+  /// harus tetap naik, sedangkan mouse cepat (~8000 px/dtk) naik kira-kira
+  /// 25-40%/dtk sehingga satu sesi goncang ~4-15 detik.
+  static const double pxPerPercent = 220.0;
 
   /// Peluruhan meter per detik saat pemain berhenti (harus terus menggoncang).
-  static const double decayPerSecond = 15.0;
+  static const double decayPerSecond = 11.0;
 
-  /// Tambahan meter untuk fallback tombol panah/spasi/klik (px setara).
-  static const double keyPressPx = 420.0;
+  /// Tambahan meter untuk fallback tombol panah/spasi/klik berulang (px setara).
+  /// ~5 tekanan/dtk sudah cukup menahan laju peluruhan.
+  static const double keyPressPx = 700.0;
 
   /// Ambang meter untuk naik ke Level II, III, dan IV.
   static const double level2Threshold = 25.0;
