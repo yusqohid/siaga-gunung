@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Line icons that mirror the SVG paths used in the prototype navigation.
-enum NavGlyph { home, map, volcano, book, checklist }
+enum NavGlyph { home, map, volcano, book, checklist, play }
 
 class NavGlyphIcon extends StatelessWidget {
   final NavGlyph glyph;
@@ -120,6 +120,12 @@ class _NavGlyphPainter extends CustomPainter {
         path.lineTo(20, 8);
         path.moveTo(13, 18);
         path.lineTo(20, 18);
+        break;
+      case NavGlyph.play:
+        path.moveTo(8, 5);
+        path.lineTo(19, 12);
+        path.lineTo(8, 19);
+        path.close();
         break;
     }
 

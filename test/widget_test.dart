@@ -94,6 +94,7 @@ void main() {
     expect(find.text('Gunung'), findsOneWidget);
     expect(find.text('Edukasi'), findsOneWidget);
     expect(find.text('Checklist'), findsOneWidget);
+    expect(find.text('Guncang!'), findsOneWidget);
     expect(find.text('BERANDA'), findsNothing);
 
     for (final destination in ['Peta', 'Gunung', 'Edukasi', 'Checklist', 'Beranda']) {
@@ -105,6 +106,7 @@ void main() {
 
   testWidgets('mobile shell keeps bottom navigation without desktop rail', (tester) async {
     appRouter.go('/');
+    tester.view.physicalSize = const Size(800, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

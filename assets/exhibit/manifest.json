@@ -1,0 +1,18 @@
+{
+ "built_at": "2026-12-16T13:45:10.513622+00:00",
+ "grid_size": 88,
+ "extent_km": 30.0,
+ "stage_volcanoes": [
+  "merapi",
+  "semeru",
+  "anak-krakatau",
+  "rinjani",
+  "sinabung"
+ ],
+ "volcano_snapshot_count": 69,
+ "sources": {
+  "volcanoes": "SiagaGunung API / MAGMA Indonesia (snapshot)",
+  "terrain": "AWS Terrain Tiles (Terrarium) \u2014 Mapzen/Amazon Public Datasets",
+  "krb": "BIG Satu Peta / PVMBG \u2014 snapshot lokal backend/data/krb"
+ }
+}

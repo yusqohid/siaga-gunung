@@ -14,14 +14,10 @@ import '../../volcano/providers/status_alert_provider.dart';
 import '../../volcano/providers/volcano_providers.dart';
 
 const Map<ActivityLevel, String> _levelRecommendations = {
-  ActivityLevel.levelIV:
-      'Ikuti arahan evakuasi BPBD setempat dan segera tinggalkan zona bahaya. Jangan memasuki radius larangan yang ditetapkan PVMBG.',
-  ActivityLevel.levelIII:
-      'Dilarang beraktivitas di dalam radius yang ditetapkan PVMBG dari pusat erupsi. Waspadai lontaran batu pijar, hujan abu lebat, dan potensi lahar.',
-  ActivityLevel.levelII:
-      'Pendaki dan wisatawan dilarang mendekati kawah dalam radius aman. Siapkan masker dan tas siaga di rumah.',
-  ActivityLevel.levelI:
-      'Aktivitas normal; tetap ikuti rambu di kawasan gunung dan pantau perubahan status melalui kanal resmi.',
+  ActivityLevel.levelIV: 'Ikuti arahan evakuasi BPBD setempat dan segera tinggalkan zona bahaya. Jangan memasuki radius larangan yang ditetapkan PVMBG.',
+  ActivityLevel.levelIII: 'Dilarang beraktivitas di dalam radius yang ditetapkan PVMBG dari pusat erupsi. Waspadai lontaran batu pijar, hujan abu lebat, dan potensi lahar.',
+  ActivityLevel.levelII: 'Pendaki dan wisatawan dilarang mendekati kawah dalam radius aman. Siapkan masker dan tas siaga di rumah.',
+  ActivityLevel.levelI: 'Aktivitas normal; tetap ikuti rambu di kawasan gunung dan pantau perubahan status melalui kanal resmi.',
 };
 
 enum _HomeAction { toggleTheme, refresh, about }
@@ -34,13 +30,18 @@ class HomeScreen extends ConsumerWidget {
     final listAsync = ref.watch(volcanoListProvider);
 
     // Beri tahu pengguna bila refresh gagal namun data lama masih ditampilkan.
-    ref.listen<AsyncValue<VolcanoListResponse>>(volcanoListProvider, (prev, next) {
+    ref.listen<AsyncValue<VolcanoListResponse>>(volcanoListProvider, (
+      prev,
+      next,
+    ) {
       if (next.hasError && next.hasValue) {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
           ..showSnackBar(
             const SnackBar(
-              content: Text('Gagal memperbarui data. Menampilkan data terakhir.'),
+              content: Text(
+                'Gagal memperbarui data. Menampilkan data terakhir.',
+              ),
             ),
           );
       }
@@ -51,7 +52,8 @@ class HomeScreen extends ConsumerWidget {
         bottom: false,
         child: listAsync.hasValue
             ? RefreshIndicator(
-                onRefresh: () => ref.read(volcanoListProvider.notifier).refresh(),
+                onRefresh: () =>
+                    ref.read(volcanoListProvider.notifier).refresh(),
                 child: _buildContent(context, ref, listAsync.requireValue),
               )
             : listAsync.when(
@@ -60,7 +62,9 @@ class HomeScreen extends ConsumerWidget {
                   ref,
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 80),
-                    child: LoadingView(message: 'Mengambil status gunung terkini...'),
+                    child: LoadingView(
+                      message: 'Mengambil status gunung terkini...',
+                    ),
                   ),
                 ),
                 error: (err, _) => _buildFrame(
@@ -189,9 +193,17 @@ class HomeScreen extends ConsumerWidget {
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 900;
         return ListView(
-          padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 16, isDesktop ? 0 : 20, isDesktop ? 24 : 120),
+          padding: EdgeInsets.fromLTRB(
+            isDesktop ? 0 : 20,
+            16,
+            isDesktop ? 0 : 20,
+            isDesktop ? 24 : 120,
+          ),
           children: [
             _buildHeader(context, ref),
+            const SizedBox(height: 18),
+            _ExpoCtaCard(onTap: () => context.go('/expo/attract')),
+            const SizedBox(height: 22),
             if (isDesktop)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,10 +213,20 @@ class HomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildStatusSummary(context, p, response, counts, relative, topLevel, topCount),
+                        _buildStatusSummary(
+                          context,
+                          p,
+                          response,
+                          counts,
+                          relative,
+                          topLevel,
+                          topCount,
+                        ),
                         if (alerts.isNotEmpty) ...[
                           const SizedBox(height: 14),
-                          ...alerts.map((alert) => _StatusAlertCard(alert: alert)),
+                          ...alerts.map(
+                            (alert) => _StatusAlertCard(alert: alert),
+                          ),
                         ],
                         const SizedBox(height: 12),
                         _buildActivityDistribution(counts),
@@ -217,14 +239,24 @@ class HomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (priority != null) _PriorityAlertCard(volcano: priority),
-                        _buildQuickActions(context, ref, p, favorites, locationState),
+                        if (priority != null)
+                          _PriorityAlertCard(volcano: priority),
+                        _buildQuickActions(
+                          context,
+                          ref,
+                          p,
+                          favorites,
+                          locationState,
+                        ),
                         const SectionTitle('Kontak darurat'),
                         _buildEmergencyContacts(context),
                         if (locationState.errorMessage != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
-                            child: Caption(locationState.errorMessage!, color: p.mut),
+                            child: Caption(
+                              locationState.errorMessage!,
+                              color: p.mut,
+                            ),
                           ),
                       ],
                     ),
@@ -232,7 +264,15 @@ class HomeScreen extends ConsumerWidget {
                 ],
               )
             else ...[
-              _buildStatusSummary(context, p, response, counts, relative, topLevel, topCount),
+              _buildStatusSummary(
+                context,
+                p,
+                response,
+                counts,
+                relative,
+                topLevel,
+                topCount,
+              ),
               if (alerts.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 ...alerts.map((alert) => _StatusAlertCard(alert: alert)),
@@ -271,15 +311,39 @@ class HomeScreen extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$topCount', style: TextStyle(fontSize: 120, fontWeight: FontWeight.w200, height: 0.9, letterSpacing: -5, color: p.ink)),
+              Text(
+                '$topCount',
+                style: TextStyle(
+                  fontSize: 120,
+                  fontWeight: FontWeight.w200,
+                  height: 0.9,
+                  letterSpacing: -5,
+                  color: p.ink,
+                ),
+              ),
               const SizedBox(width: 10),
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('GUNUNG', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: p.ink)),
-                    Text('STATUS ${topLevel.label.toUpperCase()}', style: TextStyle(fontSize: 12, letterSpacing: 1, fontWeight: FontWeight.w500, color: p.mut)),
+                    Text(
+                      'GUNUNG',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: p.ink,
+                      ),
+                    ),
+                    Text(
+                      'STATUS ${topLevel.label.toUpperCase()}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        letterSpacing: 1,
+                        fontWeight: FontWeight.w500,
+                        color: p.mut,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -290,12 +354,32 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: p.amb, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: p.amb,
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Row(
                 children: [
-                  Text('${response.totalCount}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, height: 1, color: AppColors.inkOnAmber)),
+                  Text(
+                    '${response.totalCount}',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                      color: AppColors.inkOnAmber,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  const Text('TOTAL\nGUNUNG', style: TextStyle(fontSize: 10, height: 1.2, letterSpacing: 1, fontWeight: FontWeight.w500, color: AppColors.inkOnAmber)),
+                  const Text(
+                    'TOTAL\nGUNUNG',
+                    style: TextStyle(
+                      fontSize: 10,
+                      height: 1.2,
+                      letterSpacing: 1,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.inkOnAmber,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -304,10 +388,32 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(response.isStale ? 'Data tersimpan $relative' : 'Sinkron $relative', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: p.ink)),
-                  Text('Level IV (Awas): ${counts['IV'] ?? 0} gunung', style: TextStyle(fontSize: 14, color: p.mut)),
+                  Text(
+                    response.isStale
+                        ? 'Data tersimpan $relative'
+                        : 'Sinkron $relative',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  Text(
+                    'Level IV (Awas): ${counts['IV'] ?? 0} gunung',
+                    style: TextStyle(fontSize: 14, color: p.mut),
+                  ),
                   if (response.warningMessage != null)
-                    Text(response.warningMessage!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: p.isDark ? const Color(0xFFE57368) : AppColors.levelIV)),
+                    Text(
+                      response.warningMessage!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: p.isDark
+                            ? const Color(0xFFE57368)
+                            : AppColors.levelIV,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -325,17 +431,41 @@ class HomeScreen extends ConsumerWidget {
         children: [
           _DistributionBar(counts: counts),
           const SizedBox(height: 14),
-          Row(children: [
-            Expanded(child: _LevelButton(level: ActivityLevel.levelIV, count: counts['IV'] ?? 0)),
-            const SizedBox(width: 8),
-            Expanded(child: _LevelButton(level: ActivityLevel.levelIII, count: counts['III'] ?? 0)),
-          ]),
+          Row(
+            children: [
+              Expanded(
+                child: _LevelButton(
+                  level: ActivityLevel.levelIV,
+                  count: counts['IV'] ?? 0,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _LevelButton(
+                  level: ActivityLevel.levelIII,
+                  count: counts['III'] ?? 0,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
-          Row(children: [
-            Expanded(child: _LevelButton(level: ActivityLevel.levelII, count: counts['II'] ?? 0)),
-            const SizedBox(width: 8),
-            Expanded(child: _LevelButton(level: ActivityLevel.levelI, count: counts['I'] ?? 0)),
-          ]),
+          Row(
+            children: [
+              Expanded(
+                child: _LevelButton(
+                  level: ActivityLevel.levelII,
+                  count: counts['II'] ?? 0,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _LevelButton(
+                  level: ActivityLevel.levelI,
+                  count: counts['I'] ?? 0,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -362,13 +492,23 @@ class HomeScreen extends ConsumerWidget {
                 title: 'Deteksi GPS',
                 onTap: () async {
                   final messenger = ScaffoldMessenger.of(context);
-                  await ref.read(userLocationProvider.notifier).detectLocation();
+                  await ref
+                      .read(userLocationProvider.notifier)
+                      .detectLocation();
                   final state = ref.read(userLocationProvider);
                   if (state.errorMessage != null) {
-                    messenger.showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(state.errorMessage!)),
+                    );
                   } else if (state.nearbyVolcanoes.isNotEmpty) {
                     final closest = state.nearbyVolcanoes.first;
-                    messenger.showSnackBar(SnackBar(content: Text('Terdekat: ${closest.volcano.name} (${closest.formattedDistance})')));
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Terdekat: ${closest.volcano.name} (${closest.formattedDistance})',
+                        ),
+                      ),
+                    );
                   }
                 },
               ),
@@ -381,7 +521,8 @@ class HomeScreen extends ConsumerWidget {
                 caption: 'Pantauan',
                 title: '${favorites.length} gunung',
                 onTap: () {
-                  ref.read(showOnlyFavoritesFilterProvider.notifier).state = true;
+                  ref.read(showOnlyFavoritesFilterProvider.notifier).state =
+                      true;
                   context.go('/volcanoes');
                 },
               ),
@@ -395,11 +536,32 @@ class HomeScreen extends ConsumerWidget {
   Widget _buildEmergencyContacts(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _EmergencyTile(icon: Icons.phone_in_talk_rounded, label: 'BNPB', detail: '117', onTap: () => _call(context, '117'))),
+        Expanded(
+          child: _EmergencyTile(
+            icon: Icons.phone_in_talk_rounded,
+            label: 'BNPB',
+            detail: '117',
+            onTap: () => _call(context, '117'),
+          ),
+        ),
         const SizedBox(width: 10),
-        Expanded(child: _EmergencyTile(icon: Icons.phone_in_talk_rounded, label: 'Basarnas', detail: '115', onTap: () => _call(context, '115'))),
+        Expanded(
+          child: _EmergencyTile(
+            icon: Icons.phone_in_talk_rounded,
+            label: 'Basarnas',
+            detail: '115',
+            onTap: () => _call(context, '115'),
+          ),
+        ),
         const SizedBox(width: 10),
-        Expanded(child: _EmergencyTile(icon: Icons.phone_in_talk_rounded, label: 'PVMBG', detail: '(022) 7272606', onTap: () => _call(context, '0227272606'))),
+        Expanded(
+          child: _EmergencyTile(
+            icon: Icons.phone_in_talk_rounded,
+            label: 'PVMBG',
+            detail: '(022) 7272606',
+            onTap: () => _call(context, '0227272606'),
+          ),
+        ),
       ],
     );
   }
@@ -750,7 +912,8 @@ class _StatusAlertCard extends ConsumerWidget {
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () => context.push('/volcanoes/${alert.volcanoId}'),
+                      onTap: () =>
+                          context.push('/volcanoes/${alert.volcanoId}'),
                       child: Text(
                         'Periksa laporan →',
                         style: TextStyle(
@@ -776,6 +939,81 @@ class _StatusAlertCard extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kartu pintu masuk mode pameran "GUNCANG GUNUNG!".
+class _ExpoCtaCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _ExpoCtaCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            color: p.dk,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.amber.withValues(alpha: 0.55)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: AppColors.amber,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.vibration_rounded,
+                  color: AppColors.inkOnAmber,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'GUNCANG GUNUNG!',
+                      style: TextStyle(
+                        color: AppColors.amber,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Misi pameran: goncang gunung 3D, ambil 3 keputusan penyelamatan, masuk papan rekor.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        fontSize: 12.5,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Icon(Icons.arrow_forward_rounded, color: AppColors.amber),
+            ],
+          ),
+        ),
       ),
     );
   }

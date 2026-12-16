@@ -1,0 +1,16 @@
+{
+ "size": 88,
+ "sourceZoom": 11,
+ "northLat": -7.4043442400564325,
+ "westLon": 110.31007807418085,
+ "spanLat": 0.2713115198871344,
+ "spanLon": 0.2718438516382843,
+ "centerLat": -7.54,
+ "centerLon": 110.446,
+ "extentMeters": 30000.0,
+ "minHeight": 224.28571428571428,
+ "maxHeight": 3045.4489795918366,
+ "id": "merapi",
+ "name": "Merapi",
+ "activity_level": "III"
+}

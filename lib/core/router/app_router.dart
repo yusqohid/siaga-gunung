@@ -11,13 +11,19 @@ import '../../features/education/screens/lesson_screen.dart';
 import '../../features/checklist/screens/checklist_screen.dart';
 import '../../features/about/screens/about_screen.dart';
 import '../../features/terrain3d/screens/volcano_3d_screen.dart';
+import '../../features/expo/data/exhibit_config.dart';
+import '../../features/expo/screens/expo_attract_screen.dart';
+import '../../features/expo/screens/expo_leaderboard_screen.dart';
+import '../../features/expo/screens/expo_result_screen.dart';
+import '../../features/expo/screens/expo_shake_screen.dart';
+import '../../features/expo/screens/expo_volcano_pick_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
-  initialLocation: '/',
+  initialLocation: ExhibitConfig.expoBuild ? '/expo/attract' : '/',
   routes: [
     ShellRoute(
       navigatorKey: _shellNavigatorKey,
@@ -83,6 +89,34 @@ final GoRouter appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/about',
       builder: (context, state) => const AboutScreen(),
+    ),
+    // --- Mode pameran "GUNCANG GUNUNG!" (di luar shell) -------------------
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/expo/attract',
+      builder: (context, state) => const ExpoAttractScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/expo/pilih',
+      builder: (context, state) => const ExpoVolcanoPickScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/expo/goncang/:id',
+      builder: (context, state) => ExpoShakeScreen(
+        volcanoId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/expo/hasil',
+      builder: (context, state) => const ExpoResultScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/expo/papan',
+      builder: (context, state) => const ExpoLeaderboardScreen(),
     ),
   ],
 );

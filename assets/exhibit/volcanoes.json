@@ -1,0 +1,627 @@
+{
+ "fetched_at": "2026-12-16T13:42:11.928030Z",
+ "count": 69,
+ "volcanoes": [
+  {
+   "id": "awu",
+   "name": "Awu",
+   "activity_level": "III",
+   "level_label": "Siaga",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "merapi",
+   "name": "Merapi",
+   "activity_level": "III",
+   "level_label": "Siaga",
+   "location": "Daerah Istimewa Yogyakarta dan Jawa Tengah",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "semeru",
+   "name": "Semeru",
+   "activity_level": "III",
+   "level_label": "Siaga",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "anak-krakatau",
+   "name": "Anak Krakatau",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Lampung",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "anak-ranakah",
+   "name": "Anak Ranakah",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "banda-api",
+   "name": "Banda Api",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Maluku",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "bromo",
+   "name": "Bromo",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "dempo",
+   "name": "Dempo",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sumatera Selatan",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "dukono",
+   "name": "Dukono",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Maluku Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "gamalama",
+   "name": "Gamalama",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Maluku Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "gamkonora",
+   "name": "Gamkonora",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Maluku Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ibu",
+   "name": "Ibu",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Maluku Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ili-lewotolok",
+   "name": "Ili Lewotolok",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "iya",
+   "name": "Iya",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "karangetang",
+   "name": "Karangetang",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "kerinci",
+   "name": "Kerinci",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Jambi, Sumatera Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "lewotobi-laki-laki",
+   "name": "Lewotobi Laki-laki",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "lokon",
+   "name": "Lokon",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "marapi",
+   "name": "Marapi",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sumatera Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "raung",
+   "name": "Raung",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "rinjani",
+   "name": "Rinjani",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "sangeangapi",
+   "name": "Sangeangapi",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "sinabung",
+   "name": "Sinabung",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sumatera Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "slamet",
+   "name": "Slamet",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Jawa Tengah",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "soputan",
+   "name": "Soputan",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "sorikmarapi",
+   "name": "Sorikmarapi",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Sumatera Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "tambora",
+   "name": "Tambora",
+   "activity_level": "II",
+   "level_label": "Waspada",
+   "location": "Nusa Tenggara Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "agung",
+   "name": "Agung",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Bali",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ambang",
+   "name": "Ambang",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "arjuno-welirang",
+   "name": "Arjuno Welirang",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "batur",
+   "name": "Batur",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Bali",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "batutara",
+   "name": "Batutara",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "bur-ni-telong",
+   "name": "Bur Ni Telong",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Aceh",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ciremai",
+   "name": "Ciremai",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "colo",
+   "name": "Colo",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sulawesi Tengah",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "dieng",
+   "name": "Dieng",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Tengah",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ebulobo",
+   "name": "Ebulobo",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "egon",
+   "name": "Egon",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "galunggung",
+   "name": "Galunggung",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "gede",
+   "name": "Gede",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "guntur",
+   "name": "Guntur",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "hobal",
+   "name": "Hobal",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ijen",
+   "name": "Ijen",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ile-werung",
+   "name": "Ile Werung",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ili-boleng",
+   "name": "Ili Boleng",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "inielika",
+   "name": "Inielika",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "inierie",
+   "name": "Inierie",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "kaba",
+   "name": "Kaba",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Bengkulu",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "kelimutu",
+   "name": "Kelimutu",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "kelud",
+   "name": "Kelud",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "kie-besi",
+   "name": "Kie Besi",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Maluku Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "lamongan",
+   "name": "Lamongan",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "lereboleng",
+   "name": "Lereboleng",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "lewotobi-perempuan",
+   "name": "Lewotobi Perempuan",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "mahawu",
+   "name": "Mahawu",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "papandayan",
+   "name": "Papandayan",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "peut-sague",
+   "name": "Peut Sague",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Daerah Istimewa Aceh",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "rokatenda",
+   "name": "Rokatenda",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "ruang",
+   "name": "Ruang",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "salak",
+   "name": "Salak",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "seulawah-agam",
+   "name": "Seulawah Agam",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Daerah Istimewa Aceh",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "sirung",
+   "name": "Sirung",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Nusa Tenggara Timur",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "sumbing",
+   "name": "Sumbing",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Tengah",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "sundoro",
+   "name": "Sundoro",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Tengah",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "talang",
+   "name": "Talang",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sumatera Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "tandikat",
+   "name": "Tandikat",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sumatera Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "tangkoko",
+   "name": "Tangkoko",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Sulawesi Utara",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "tangkuban-parahu",
+   "name": "Tangkuban Parahu",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Jawa Barat",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  },
+  {
+   "id": "wurlali",
+   "name": "Wurlali",
+   "activity_level": "I",
+   "level_label": "Normal",
+   "location": "Maluku",
+   "report_time": null,
+   "fetched_at": "2026-12-16T13:42:11.030362Z"
+  }
+ ]
+}
