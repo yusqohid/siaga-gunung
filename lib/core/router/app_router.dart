@@ -10,6 +10,7 @@ import '../../features/education/screens/education_screen.dart';
 import '../../features/education/screens/lesson_screen.dart';
 import '../../features/checklist/screens/checklist_screen.dart';
 import '../../features/about/screens/about_screen.dart';
+import '../../features/terrain3d/screens/volcano_3d_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -68,6 +69,14 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final id = state.pathParameters['id']!;
         return VolcanoDetailScreen(volcanoId: id);
+      },
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/map/3d/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id']!;
+        return Volcano3DScreen(volcanoId: id);
       },
     ),
     GoRoute(

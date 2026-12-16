@@ -2,13 +2,14 @@
 
 ## SiagaGunung — Aplikasi Informasi Aktivitas dan Edukasi Kesiapsiagaan Gunung Api
 
-**Versi:** 1.4  
-**Tanggal:** 25 Oktober 2026  
+**Versi:** 1.5  
+**Tanggal:** 15 Desember 2026  
 **Status:** Draf untuk pengembangan proyek kuliah  
 **Platform:** Android dan Web  
 **Frontend yang direkomendasikan:** Flutter untuk Android dan Web  
 **Backend yang direkomendasikan:** Python + FastAPI  
 **Sumber data status:** MAGMA Indonesia/PVMBG melalui scraper prototipe, sambil memverifikasi opsi API/CAP resmi  
+**Sumber data tambahan (v1.5):** Peta Kawasan Rawan Bencana (BIG Satu Peta/PVMBG) dan data elevasi AWS Terrain Tiles  
 
 ---
 
@@ -88,7 +89,9 @@ Kebutuhan utama:
 - Panel admin atau CMS.
 - Push notification atau pengiriman peringatan otomatis.
 - Prediksi erupsi, analisis sensor sendiri, atau penilaian risiko buatan aplikasi.
-- Peta bahaya, penentuan jalur evakuasi, pelacakan lokasi pengguna.
+- Peta bahaya buatan aplikasi, penentuan jalur evakuasi, pelacakan lokasi pengguna berkelanjutan.
+  (Peta KRB **resmi** yang disalin apa adanya beserta tahun terbitnya termasuk MVP sejak v1.5;
+  aplikasi tidak menggambar, memperhalus, atau menyimpulkan batas zona sendiri.)
 - Pelaporan insiden, manajemen posko, atau operasi penyelamatan.
 - Jaminan ketersediaan 24/7 atau SLA produksi.
 - Scraping dengan frekuensi tinggi yang membebani situs sumber.
@@ -113,6 +116,8 @@ API/CAP resmi dapat menggantikan scraper bila akses dan ketentuannya sudah diver
 | FR-12 | Batasan aplikasi | Menjelaskan bahwa aplikasi bukan sistem peringatan dini resmi. | Must |
 | FR-13 | Responsivitas | Fitur inti dapat digunakan di Android, browser ponsel, dan desktop. | Must |
 | FR-14 | Push notification | Mengirim notifikasi perubahan status. | Out of scope |
+| FR-15 | Peta 3D topografi | Menampilkan relief gunung dari data elevasi asli yang dapat diputar, di-zoom, dan diberi perbesaran ketinggian, dengan penanda skala elevasi dan atribusi sumber. | Should |
+| FR-16 | Zona KRB | Menampilkan poligon KRB I/II/III resmi di peta 2D dan 3D, lengkap dengan tahun terbit, deskripsi bahaya, tautan peta resmi, dan label eksplisit bila data tidak tersedia. | Should |
 
 ## 7. Perilaku dan Alur Pengguna
 
@@ -314,6 +319,41 @@ Checklist lokal menyimpan ID item dan status selesai/belum selesai. Tidak ada si
 | Backend tidak tersedia | UI menampilkan error yang wajar; bila cache klien tidak direncanakan, jelaskan bahwa status membutuhkan koneksi ke backend. |
 | Pengguna mengira aplikasi memberi peringatan resmi | Tampilkan disclaimer, tautan MAGMA, waktu laporan, dan instruksi mengikuti otoritas. |
 | Cakupan melebar | Prioritaskan status gunung, edukasi, checklist, dua platform, dan pengujian. |
+
+## 16A. Peta 3D Topografi dan Zona KRB (v1.5)
+
+### 16A.1 Sumber data
+
+| Data | Sumber | Sifat |
+|---|---|---|
+| Elevasi (DEM) | AWS Terrain Tiles — format Terrarium, elevasi = `(R*256 + G + B/256) − 32768` meter | Statis, diambil lewat proxy backend yang di-cache |
+| Zona KRB | Peta Kawasan Rawan Bencana Gunung Api (Area), BIG Satu Peta/PVMBG, SR 4326, atribut `namobj`, `indga` (1/2/3 = KRB I/II/III), `thterbit`, `remark` | Statis; dibekukan sebagai snapshot di `backend/data/krb/` |
+| Peta KRB resmi per gunung | MAGMA Indonesia (tautan rujukan) | Tautan keluar |
+
+Snapshot KRB dibangun manual dengan `backend/scripts/build_krb_snapshot.py` dan
+di-commit, sehingga runtime tidak pernah memanggil layanan BIG (deterministik, offline-safe,
+dan tidak membebani sumber). Pemetaan nama gunung aplikasi ke nama layer KRB memakai tabel
+alias eksplisit; gunung tanpa padanan **tidak** diberi poligon perkiraan.
+
+### 16A.2 Aturan keselamatan dan kejujuran data
+
+1. Batas zona disalin dari terbitan resmi; aplikasi tidak menggambar ulang atau menghaluskan bentuk zona di luar penyederhanaan geometri yang seragam (toleransi ~55 m) untuk alasan performa.
+2. Tahun terbit selalu ditampilkan bersama zona; peta KRB 2010 tetap dilaporkan 2010.
+3. KRB bersifat umum dan **tidak** berubah mengikuti level aktivitas. Lingkaran "radius rekomendasi PVMBG" (yang mengikuti level aktivitas) ditampilkan terpisah dan diberi label berbeda agar tidak tertukar dengan KRB.
+4. Untuk gunung tanpa data KRB, aplikasi menyatakan data tidak tersedia dan tidak menampilkan estimasi.
+5. Atribusi "Elevasi: AWS Terrain Tiles · KRB: BIG Satu Peta/PVMBG" tampil di layar 3D dan di legenda peta 2D.
+6. Tidak ada fitur jalur evakuasi, titik aman, atau perkiraan dampak letusan.
+
+### 16A.3 Parameter teknis
+
+- Renderer: Flutter murni (`Canvas.drawVertices`, satu panggilan per frame) — tanpa plugin native, sehingga Android dan Web memakai kode yang sama.
+- Grid relief: 88/112/176 sampel per sisi (Rendah/Sedang/Tinggi). Luas area: 12/30/60 km (default 30 km). Perbesaran ketinggian 0,5×–3,0× (default 1,6×).
+- Zoom sumber DEM dipilih otomatis agar bingkai tidak melebihi 768 piksel.
+- Urutan gambar memakai *painter's algorithm* berbasis kedalaman (counting sort 24 keranjang), bukan urutan baris.
+- Saat gestur berlangsung, jumlah segitiga diturunkan (stride 2) lalu dikembalikan 160 ms setelah gestur selesai.
+- Endpoint backend baru: `GET /api/v1/volcanoes/{id}/hazard-zones` dan `GET /api/v1/terrain/tile/{z}/{x}/{y}` (validasi z/x/y, whitelist host, cek content-type PNG, cache disk LRU).
+
+---
 
 ## 17. Tahapan Pengerjaan
 

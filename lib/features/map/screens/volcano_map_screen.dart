@@ -11,6 +11,8 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/ui_kit.dart';
 import '../../volcano/data/models/volcano_model.dart';
 import '../../volcano/providers/volcano_providers.dart';
+import '../../terrain3d/providers/hazard_providers.dart';
+import '../../terrain3d/widgets/krb_layer_2d.dart';
 import '../data/volcano_coordinates.dart';
 import '../services/location_service.dart';
 
@@ -246,6 +248,15 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
   Widget _buildMap(BuildContext context, VolcanoListResponse response) {
     final favoriteIds = ref.watch(favoriteVolcanoesProvider);
     final userLocationState = ref.watch(userLocationProvider);
+    final krbVisible = ref.watch(krbLayerVisibleProvider);
+    final radiusVisible = ref.watch(recommendationRadiusVisibleProvider);
+    final p = context.palette;
+
+    final selected = _selectedVolcano;
+    final krbAsync = (krbVisible && selected != null)
+        ? ref.watch(hazardZonesProvider(selected.id))
+        : null;
+    final krbCollection = krbAsync?.asData?.value;
 
     final visible = response.volcanoes.where((v) {
       if (_selectedLevel != null && v.activityLevel != _selectedLevel) return false;
@@ -260,6 +271,43 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
         LayoutBuilder(
           builder: (context, constraints) {
             _fittedZoom = _zoomForWidth(constraints.maxWidth);
+
+            final layers = <Widget>[
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.siagagunung.app',
+              ),
+            ];
+
+            // Zona KRB digambar di bawah marker agar penanda gunung tetap terbaca.
+            if (krbCollection != null && krbCollection.hasZones) {
+              layers.add(
+                PolygonLayer(
+                  polygons: buildKrbPolygons(krbCollection, isDark: p.isDark),
+                ),
+              );
+            }
+
+            if (selected != null && radiusVisible) {
+              layers.add(
+                CircleLayer(
+                  circles: [
+                  CircleMarker(
+                    point: VolcanoCoordinatesData.getCoordinate(
+                      selected.name,
+                      location: selected.location,
+                    ).latLng,
+                    radius: _recommendationRadiusMeters(selected),
+                    useRadiusInMeter: true,
+                    color: selected.activityLevel.color.withValues(alpha: 0.12),
+                    borderColor: selected.activityLevel.color.withValues(alpha: 0.85),
+                      borderStrokeWidth: 1.5,
+                    ),
+                  ],
+                ),
+              );
+            }
+
             return FlutterMap(
               mapController: _mapController,
               options: MapOptions(
@@ -280,27 +328,7 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
                 },
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.siagagunung.app',
-                ),
-                if (_selectedVolcano != null)
-                  CircleLayer(
-                    circles: [
-                      CircleMarker(
-                        point: VolcanoCoordinatesData.getCoordinate(
-                          _selectedVolcano!.name,
-                          location: _selectedVolcano!.location,
-                        ).latLng,
-                        radius: _recommendationRadiusMeters(_selectedVolcano!),
-                        useRadiusInMeter: true,
-                        color:
-                            _selectedVolcano!.activityLevel.color.withValues(alpha: 0.18),
-                        borderColor: _selectedVolcano!.activityLevel.color,
-                        borderStrokeWidth: 2.0,
-                      ),
-                    ],
-                  ),
+                ...layers,
                 MarkerLayer(
                   markers: [
                     if (userLocationState.latLng != null)
@@ -361,6 +389,23 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
           right: 12,
           child: Column(
             children: [
+              _MapControlButton(
+                icon: Icons.layers_rounded,
+                tooltip: 'Layer peta: zona KRB & radius rekomendasi',
+                highlighted: krbVisible || radiusVisible,
+                onPressed: () => MapLayerSheet.show(
+                  context,
+                  krbVisible: krbVisible,
+                  radiusVisible: radiusVisible,
+                  krbEnabled: selected != null,
+                  onKrbChanged: (value) =>
+                      ref.read(krbLayerVisibleProvider.notifier).state = value,
+                  onRadiusChanged: (value) =>
+                      ref.read(recommendationRadiusVisibleProvider.notifier).state =
+                          value,
+                ),
+              ),
+              const SizedBox(height: 6),
               _MapControlButton(
                 icon: userLocationState.isLoading
                     ? Icons.hourglass_top_rounded
@@ -428,9 +473,28 @@ class _VolcanoMapScreenState extends ConsumerState<VolcanoMapScreen>
             left: 12,
             right: 12,
             bottom: 12,
-            child: _SelectedVolcanoCard(
-              volcano: _selectedVolcano!,
-              onClose: () => setState(() => _selectedVolcano = null),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (krbCollection != null && krbCollection.hasZones) ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: KrbLegend(
+                      collection: krbCollection,
+                      onTap: () => KrbZoneSheet.show(context, krbCollection),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                _SelectedVolcanoCard(
+                  volcano: _selectedVolcano!,
+                  krbMessage: krbCollection != null && !krbCollection.hasZones
+                      ? krbCollection.message
+                      : null,
+                  onClose: () => setState(() => _selectedVolcano = null),
+                ),
+              ],
             ),
           ),
       ],
@@ -554,9 +618,14 @@ class _MapControlButton extends StatelessWidget {
 
 class _SelectedVolcanoCard extends StatelessWidget {
   final VolcanoSummary volcano;
+  final String? krbMessage;
   final VoidCallback onClose;
 
-  const _SelectedVolcanoCard({required this.volcano, required this.onClose});
+  const _SelectedVolcanoCard({
+    required this.volcano,
+    required this.onClose,
+    this.krbMessage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -618,13 +687,46 @@ class _SelectedVolcanoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: FilledButton(
-              onPressed: () => context.push('/volcanoes/${volcano.id}'),
-              child: const Text('LIHAT DETAIL'),
+          if (krbMessage != null) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline_rounded, size: 14, color: p.mut),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    krbMessage!,
+                    style: TextStyle(fontSize: 11.5, height: 1.35, color: p.mut),
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 12),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/map/3d/${volcano.id}'),
+                    icon: const Icon(Icons.terrain_rounded, size: 18),
+                    label: const Text('PETA 3D'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: SizedBox(
+                  height: 50,
+                  child: FilledButton(
+                    onPressed: () => context.push('/volcanoes/${volcano.id}'),
+                    child: const Text('LIHAT DETAIL'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
