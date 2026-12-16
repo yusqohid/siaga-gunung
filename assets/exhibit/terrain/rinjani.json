@@ -1,0 +1,16 @@
+{
+ "size": 88,
+ "sourceZoom": 11,
+ "northLat": -8.284344240056432,
+ "westLon": 116.33378510151402,
+ "spanLat": 0.2713115198871344,
+ "spanLon": 0.27242979697195707,
+ "centerLat": -8.42,
+ "centerLon": 116.47,
+ "extentMeters": 30000.0,
+ "minHeight": 64.26801658163265,
+ "maxHeight": 3553.918367346939,
+ "id": "rinjani",
+ "name": "Rinjani",
+ "activity_level": "II"
+}

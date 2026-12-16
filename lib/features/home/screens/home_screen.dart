@@ -192,6 +192,8 @@ class HomeScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 20, 16, isDesktop ? 0 : 20, isDesktop ? 24 : 120),
           children: [
             _buildHeader(context, ref),
+            _ExpoCtaCard(onTap: () => context.go('/expo/attract')),
+            const SizedBox(height: 14),
             if (isDesktop)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -776,6 +778,84 @@ class _StatusAlertCard extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kartu pintu masuk mode pameran "GUNCANG GUNUNG!".
+class _ExpoCtaCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _ExpoCtaCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: p.dk,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.amber.withValues(alpha: 0.55)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: AppColors.amber,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.vibration_rounded,
+                    color: AppColors.inkOnAmber,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'GUNCANG GUNUNG!',
+                        style: TextStyle(
+                          color: AppColors.amber,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Misi pameran: goncang gunung 3D, ambil 3 keputusan penyelamatan, masuk papan rekor.',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          fontSize: 12.5,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Icon(Icons.arrow_forward_rounded, color: AppColors.amber),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

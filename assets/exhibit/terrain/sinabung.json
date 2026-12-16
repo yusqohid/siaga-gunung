@@ -1,0 +1,16 @@
+{
+ "size": 88,
+ "sourceZoom": 11,
+ "northLat": 3.305655759943567,
+ "westLon": 98.25704682587912,
+ "spanLat": 0.2713115198871344,
+ "spanLon": 0.26990634824175436,
+ "centerLat": 3.17,
+ "centerLon": 98.392,
+ "extentMeters": 30000.0,
+ "minHeight": 468.6938775510204,
+ "maxHeight": 2373.75,
+ "id": "sinabung",
+ "name": "Sinabung",
+ "activity_level": "II"
+}

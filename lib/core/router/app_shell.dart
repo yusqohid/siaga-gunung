@@ -20,6 +20,11 @@ const List<_NavDestination> _destinations = [
   _NavDestination('/checklist', 'Checklist', NavGlyph.checklist),
 ];
 
+/// Item tambahan khusus sidebar desktop (bottom nav mobile tetap 5 item).
+const List<_NavDestination> _desktopOnlyDestinations = [
+  _NavDestination('/expo/attract', 'Guncang!', NavGlyph.play),
+];
+
 class AppShell extends StatelessWidget {
   final Widget child;
 
@@ -38,6 +43,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final selectedIndex = _calculateSelectedIndex(context);
+    final location = GoRouterState.of(context).uri.path;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -67,6 +73,12 @@ class AppShell extends StatelessWidget {
                             destination: _destinations[index],
                             selected: index == selectedIndex,
                             onTap: () => context.go(_destinations[index].path),
+                          ),
+                        for (final destination in _desktopOnlyDestinations)
+                          _DesktopNavItem(
+                            destination: destination,
+                            selected: location.startsWith('/expo'),
+                            onTap: () => context.go(destination.path),
                           ),
                       ],
                     ),

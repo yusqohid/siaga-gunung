@@ -67,6 +67,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/exhibit/manifest.json
+    - assets/exhibit/volcanoes.json
+    - assets/exhibit/terrain/
+    - assets/exhibit/krb/
+
   fonts:
     - family: Outfit
       fonts:

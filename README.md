@@ -75,6 +75,13 @@ flowchart LR
    - 7 modul resmi panduan mitigasi bersumber dari BNPB & PVMBG.
    - Checklist Perlengkapan Darurat interaktif dengan penyimpanan lokal (`SharedPreferences`).
    - Bagikan laporan status dan ekspor checklist kesiapsiagaan (`share_plus`).
+9. **Mode Pameran "GUNCANG GUNUNG!" (Expo Mode):**
+   - Booth interaktif: pengunjung memilih satu dari 5 gunung panggung (Merapi, Semeru, Anak Krakatau, Rinjani, Sinabung), lalu **menggoncang mouse** untuk menaikkan status Level I → II → III → IV.
+   - Relief 3D gunung membesar & memanas, seismograf raksasa menggambar getaran nyata dari gerakan pemain, partikel abu naik, kamera bergetar; peluruhan meter memaksa pemain terus menggoncang.
+   - Di tiap kenaikan level muncul **Keputusan Petugas** (3 pertanyaan penyelamatan bersumber PVMBG/BNPB dari materi edukasi aplikasi, ada penjelasan jawaban).
+   - Skor = 300 × keputusan benar + bonus kecepatan (maks 1500), gelar Relawan → Master Siaga, inisial arcade 3 huruf, **papan rekor lokal top 8**, statistik pengunjung, layar tarik perhatian (attract) dan reset otomatis antar pengunjung.
+   - **Jalan penuh tanpa internet**: bundel offline `assets/exhibit/` (snapshot 69 gunung, grid elevasi 88×88 lima gunung, poligon KRB) dibangun oleh `tool/build_exhibit_assets.py`.
+   - Menu operator ber-PIN (tahan logo 3 dtk), build khusus booth dengan `--dart-define=EXPO=true --dart-define=KIOSK=true`. Panduan lengkap: [`docs/RUNBOOK_PAMERAN.md`](docs/RUNBOOK_PAMERAN.md).
 
 ---
 
@@ -127,6 +134,26 @@ flutter run -d web-server --web-port 8080
 
 # Jalankan di Android Emulator / Device
 flutter run -d android
+```
+
+---
+
+### 3. Mode Booth Pameran
+
+```bash
+# Build khusus booth: langsung membuka layar tarik perhatian, tanpa nav aplikasi
+flutter build web --release --dart-define=EXPO=true --dart-define=KIOSK=true
+
+# Sajikan lokal (offline-safe) lalu buka dalam mode kiosk
+cd build/web && python3 -m http.server 8080
+google-chrome --kiosk --app=http://localhost:8080
+```
+
+Tanpa flag `EXPO=true`, fitur pameran tetap tersedia lewat kartu **GUNCANG GUNUNG!** di Beranda
+atau menu **Guncang!** di sidebar desktop. Untuk membangun ulang bundel aset offline:
+
+```bash
+python3 tool/build_exhibit_assets.py
 ```
 
 ---

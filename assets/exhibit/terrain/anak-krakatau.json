@@ -1,0 +1,16 @@
+{
+ "size": 88,
+ "sourceZoom": 11,
+ "northLat": -5.966344240056433,
+ "westLon": 105.28748553050626,
+ "spanLat": 0.2713115198871344,
+ "spanLon": 0.2710289389874929,
+ "centerLat": -6.102,
+ "centerLon": 105.423,
+ "extentMeters": 30000.0,
+ "minHeight": -2.6761067708333335,
+ "maxHeight": 661.1428571428571,
+ "id": "anak-krakatau",
+ "name": "Anak Krakatau",
+ "activity_level": "II"
+}

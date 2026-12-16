@@ -5,7 +5,7 @@
 **Platform wajib:** Android dan Web  
 **Arsitektur yang direkomendasikan:** Flutter + FastAPI  
 **Sumber status awal:** Scraper MAGMA yang dipin ke commit `d565a3c`, dengan validasi dan cache  
-**Status Proyek:** **Selesai (M1 - M10 Terpenuhi)**
+**Status Proyek:** **Selesai (M1 - M10 + M16 Expo Terpenuhi)**
 
 ## Ringkasan Milestone
 
@@ -23,6 +23,7 @@
 | M8 | Layar 3D + drape KRB | **Selesai** | Orbit/zoom/pitch, perbesaran ketinggian, luas area & kualitas, zona KRB ditempel ke relief dengan pemotongan ke batas terrain. |
 | M9 | Integrasi & aksesibilitas | **Selesai** | Rute `/map/3d/:id`, tombol di peta dan detail gunung, preferensi tersimpan, halaman Tentang diperbarui. |
 | M10 | Pengujian & hardening | **Selesai** | 29 backend test + 65 Flutter test lulus; release APK & Web berhasil. |
+| M16 | Mode pameran "GUNCANG GUNUNG!" | **Selesai** | Booth interaktif 3D + seismograf + 3 keputusan + papan rekor; bundel offline 272 KB; 96 Flutter test lulus; build web EXPO diverifikasi di browser. |
 
 ---
 
@@ -296,6 +297,28 @@ Fitur-fitur di atas dipertahankan sebagai backlog pasca-MVP dan tidak memblokir 
 
 ---
 
+## M16 — Mode Pameran "GUNCANG GUNUNG!" (Expo Mode)
+
+Acuan: [`PLAN_EXPO_GUNCANG_GUNUNG.md`](PLAN_EXPO_GUNCANG_GUNUNG.md) · Runbook: [`RUNBOOK_PAMERAN.md`](RUNBOOK_PAMERAN.md)
+
+### Tasks
+- [x] Bundel aset offline `assets/exhibit/` (272 KB): snapshot 69 gunung, grid elevasi 88×88 (30 km) untuk Merapi/Semeru/Anak Krakatau/Rinjani/Sinabung, poligon KRB 5 gunung, manifest; dibangun oleh `tool/build_exhibit_assets.py`.
+- [x] Mesin murni: `ShakeEngine` (akumulasi jarak pointer, peluruhan 15%/dtk, ambang Level II/III/IV, jeda keputusan, fallback tombol), `expo_scoring` (300×benar + bonus kecepatan, gelar, urutan papan rekor).
+- [x] Bank 3 "Keputusan Petugas" dari materi `EducationData` (PVMBG/BNPB) dengan penjelasan + sumber.
+- [x] Layar GONCANG: relief 3D hasil `TerrainGeometryBuilder` dengan puncak membesar & menghangat per level, drape KRB ikut, kamera bergetar, partikel abu, seismograf `CustomPainter`, HUD level + meter + waktu, overlay keputusan (jawab/timeout) dan layar penutup Level IV berisi disclaimer simulasi.
+- [x] Layar tarik perhatian (terrain berputar, ticker status snapshot 69 gunung, jumlah pengunjung, rekor booth), pilih 5 gunung dengan status asli hari ini, layar hasil (skor, gelar, ringkasan keputusan, inisial arcade 3 huruf via klik/ketik), papan rekor lokal top 8, statistik harian, reset otomatis via idle timer, menu operator ber-PIN (default `2468`).
+- [x] Rute `/expo/*` di luar shell + flag build `EXPO=true` / `KIOSK=true`; kartu CTA di Beranda dan item sidebar desktop "Guncang!".
+- [x] Tes: 31 tes Flutter baru (`expo_shake_engine`, `expo_scoring`, `expo_decision_bank`, `expo_assets`, `expo_flow`) — total **96 tes Flutter lulus**; `flutter analyze` bersih.
+- [x] Verifikasi di Chrome headless (1366×768): attract → pilih Merapi → goncang sampai Level II/III → jawab (benar & timeout) → Level IV → hasil (skor 600, 2/3 benar) → inisial → papan rekor; **tanpa request jaringan** setelah halaman dibuka (offline-safe).
+- [x] `flutter build web --release --dart-define=EXPO=true --dart-define=KIOSK=true` berhasil.
+- [x] Dokumentasi: `docs/RUNBOOK_PAMERAN.md`, README (fitur + cara build booth), `docs/PLAN_EXPO_GUNCANG_GUNUNG.md`.
+
+### Catatan
+- M11–M15 (`PLAN_GAMIFIKASI.md`) ditunda; papan rekor, statistik, layar hasil, dan menu operator sudah diserap ke M16.
+- Suara booth tidak disertakan di versi ini (dilewati sesuai daftar potong).
+
+---
+
 ## Urutan Demonstrasi
 
 1. Buka Web dan tunjukkan daftar gunung serta metadata pembaruan.
@@ -308,6 +331,7 @@ Fitur-fitur di atas dipertahankan sebagai backlog pasca-MVP dan tidak memblokir 
 8. Buka peta, pilih gunung, dan tunjukkan overlay Zona KRB beserta legenda tahun terbit.
 9. Buka "PETA 3D", putar relief, ubah perbesaran ketinggian, dan tunjukkan zona KRB yang menempel pada lereng.
 10. Jelaskan bahwa status diambil dari sumber MAGMA (scraper tidak resmi) dan bahwa batas KRB disalin dari terbitan resmi BIG Satu Peta/PVMBG.
+11. Buka **GUNCANG GUNUNG!** (menu "Guncang!" di sidebar / `--dart-define=EXPO=true`): pilih Merapi, goncang mouse sampai Level IV, jawab 3 Keputusan Petugas, tunjukkan skor + papan rekor, lalu tunjukkan bahwa permainan tetap jalan saat jaringan dimatikan.
 
 ## Definition of Done
 

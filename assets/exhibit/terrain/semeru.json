@@ -1,0 +1,16 @@
+{
+ "size": 88,
+ "sourceZoom": 11,
+ "northLat": -7.972344240056433,
+ "westLon": 112.78589279264168,
+ "spanLat": 0.2713115198871344,
+ "spanLon": 0.2722144147166371,
+ "centerLat": -8.108,
+ "centerLon": 112.922,
+ "extentMeters": 30000.0,
+ "minHeight": 176.38095238095238,
+ "maxHeight": 3598.3061224489797,
+ "id": "semeru",
+ "name": "Semeru",
+ "activity_level": "III"
+}
